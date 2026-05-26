@@ -151,10 +151,9 @@ const MdContent = detailMd as any;
 
       // .jsExpandBody démarre vide : peuplé depuis le <template> inerte à chaque ouverture
       overlay.innerHTML = `
-        <button class="jsExpandClose" aria-label="Fermer">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M1 1L15 15M15 1L1 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-          </svg>
+        <button class="jsExpandClose oka-bt" aria-label="Fermer">
+          <span class="oka-bt__ico"><i class="fa-solid fa-xmark"></i></span>
+          <span class="oka-spinner"></span>
         </button>
         <div class="jsExpandBody"></div>
       `;
@@ -420,6 +419,8 @@ const MdContent = detailMd as any;
 
     &:hover {
       opacity: 0.6;
+      color: var(--sok-color-fg-strong, #111);
+      background: var(--oka-color-bg-minimal);
     }
   }
 
