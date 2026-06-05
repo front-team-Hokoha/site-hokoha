@@ -1,0 +1,8 @@
+# Graphify ignore — same syntax as .gitignore
+# .claude 05/06/2026
+dist/
+node_modules/
+.yarn/
+.pnp.cjs
+.pnp.loader.mjs
+graphify-out/

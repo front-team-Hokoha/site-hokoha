@@ -62,7 +62,7 @@ const savoirFaires = Object.values(
           </div>
         </div>
 
-        <div class="card-content-container  showGrid">
+        <div class="card-content-container  zzzshowGrid">
           <div class="sok-card__content-wrapper">
 
             
@@ -70,25 +70,26 @@ const savoirFaires = Object.values(
 
             <div class="texts-wrapper">
               <div class="sok-card__content">
-                <h3 class="oka-h -xxl"
+                <h3 class="oka-h -xl"
                   set:html={savoirFaire.frontmatter.title}
                 />
                 <div class="oka-spacer  -md" aria-hidden="true"></div>
+
                 <div class="sok-paragraph">
                   <p class="oka-text -md">{savoirFaire.rawContent()}</p>
                 </div>
 
                 <div class="oka-spacer -md" aria-hidden="true" />
 
-                <button class="oka-bt -outlined" type="button">
+                {/* <button class="oka-bt -outlined" type="button">
                   <div class="oka-bt__lbl">En savoir plus</div>
-                </button>
+                </button> */}
               </div>
             </div>
 
 
           <div class="image-wrapper">
-              <div class="oka-spacer -xl -spacing" aria-hidden="true" />
+              {/* <div class="oka-spacer -xl -spacing" aria-hidden="true" /> */}
 
               {/* <figure class="sok-card__image-inner">
                 <ImageSok imagePath={savoirFaire.frontmatter.src} altText={savoirFaire.frontmatter.alt} />
@@ -273,13 +274,13 @@ const savoirFaires = Object.values(
 
           @include breakpoint(md) {
             flex: 0 0 calc(var(--col-size) * 8);
-            padding: 0;
+            padding-top: calc(var(--col-size) * 0.5);
+            padding-left: calc(var(--col-size) * 0.5);
           }
 
           @include breakpoint(lg) {
             flex: 0 0 calc(var(--col-size) * 8);
-
-            padding-top: calc(var(--col-size) * 1);
+            padding-top: calc(var(--col-size) * 0.5);
             padding-left: calc(var(--col-size) * 1);
           }
 

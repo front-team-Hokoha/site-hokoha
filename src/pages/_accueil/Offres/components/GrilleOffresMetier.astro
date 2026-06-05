@@ -1,23 +1,33 @@
 ---
 import PolygoneFlipProg from "../../../../components/commun/polygones/PolygoneFlipProg.astro";
+import PolygoneFlipExpand from "../../../../components/commun/polygones/PolygoneFlipExpand.astro";
+import traitementsContent from "../../../../contenus/accueil/offre/metier/traitements-automatises.md";
+import facturationContent from "../../../../contenus/accueil/offre/metier/facturation-electronique.md";
+import ecommerceContent from "../../../../contenus/accueil/offre/metier/ecommerce.md";
+import migrationContent from "../../../../contenus/accueil/offre/metier/migration-outils.md";
+import processusContent from "../../../../contenus/accueil/offre/metier/processus.md";
+import odooContent from "../../../../contenus/accueil/offre/metier/odoo.md";
+import bddContent from "../../../../contenus/accueil/offre/metier/base-de-donnees.md";
+import apiContent from "../../../../contenus/accueil/offre/metier/api.md";
+import interfaceMobileContent from "../../../../contenus/accueil/offre/metier/interface-mobile.md";
 ---
 
 <div id="grilleTagsMetier" class="sok-offre__grid hex-grid -hidden" data-rows="3" data-cols="5" data-ratio="0.2" data-appeargroup>
 
   <!-- Polygone Logiciels métiers -->
-  <PolygoneFlipProg type="-metier" />
-  <PolygoneFlipProg type="-metier" colorBack="-app" backText="Logiciel métier"/>
-  <PolygoneFlipProg type="-metier" colorBack="-web" backText="Logiciel métier"/>
-  <PolygoneFlipProg type="-metier" colorBack="-metier" imageUrl="/src/assets/images/ambiance/metiers/image-2.jpg"/>
-  
-  <PolygoneFlipProg type="-metier" colorBack="-metier" backText="Paie SILAE"/>
-  <PolygoneFlipProg type="-metier" colorBack="-iot" backText="Logiciel métier"/>
-  <PolygoneFlipProg type="-metier" colorBack="-metier" imageUrl="/src/assets/images/ambiance/metiers/image-3.png"/>
-  <PolygoneFlipProg type="-metier" colorBack="-ia" backText="Logiciel métier"/>
-  
-  <PolygoneFlipProg type="-metier" colorBack="-metier" imageUrl="/src/assets/images/ambiance/metiers/image-1.png"/>
-  <PolygoneFlipProg type="-metier" colorBack="-ia" backText="Logiciel métier"/>
-  <PolygoneFlipProg type="-metier" />
-  <PolygoneFlipProg type="-metier" />
- 
+  <PolygoneFlipExpand type="-metier" colorBack="-ia"     backText="Traitements automatisés"  detailMd={traitementsContent as any} />
+  <PolygoneFlipExpand type="-metier" colorBack="-metier" backText="Facturation électronique"  detailMd={facturationContent as any} />
+  <PolygoneFlipExpand type="-metier" colorBack="-web"    backText="E-Commerce"                detailMd={ecommerceContent as any} />
+  <PolygoneFlipProg   type="-metier" colorBack="-metier" imageUrl="/src/assets/images/ambiance/metiers/image-2.jpg"/>
+
+  <PolygoneFlipExpand type="-metier" colorBack="-app"    backText="Migration d'outils"        detailMd={migrationContent as any} />
+  <PolygoneFlipExpand type="-metier" colorBack="-metier" backText="Processus"                 detailMd={processusContent as any} />
+  <PolygoneFlipProg   type="-metier" colorBack="-metier" imageUrl="/src/assets/images/ambiance/metiers/image-3.png"/>
+  <PolygoneFlipExpand type="-metier" colorBack="-iot"    backText="Odoo"                      detailMd={odooContent as any} />
+
+  <PolygoneFlipProg   type="-metier" colorBack="-metier" imageUrl="/src/assets/images/ambiance/metiers/image-1.png"/>
+  <PolygoneFlipExpand type="-metier" colorBack="-ia"     backText="Base de données"           detailMd={bddContent as any} />
+  <PolygoneFlipExpand type="-metier" colorBack="-web"    backText="API"                       detailMd={apiContent as any} />
+  <PolygoneFlipExpand type="-metier" colorBack="-app"    backText="Interface Mobile"          detailMd={interfaceMobileContent as any} />
+
 </div>

@@ -1,21 +1,31 @@
 ---
 import PolygoneFlipProg from "../../../../components/commun/polygones/PolygoneFlipProg.astro";
+import PolygoneFlipExpand from "../../../../components/commun/polygones/PolygoneFlipExpand.astro";
+import iaIotContent from "../../../../contenus/accueil/offre/ia/ia-iot.md";
+import analyseImagesContent from "../../../../contenus/accueil/offre/ia/analyse-images.md";
+import detectionContent from "../../../../contenus/accueil/offre/ia/detection-personnes.md";
+import chatbotContent from "../../../../contenus/accueil/offre/ia/chatbot.md";
+import llmContent from "../../../../contenus/accueil/offre/ia/llm.md";
+import generationContent from "../../../../contenus/accueil/offre/ia/generation-contenu.md";
+import analyseTexteContent from "../../../../contenus/accueil/offre/ia/analyse-texte.md";
+import predictionContent from "../../../../contenus/accueil/offre/ia/prediction-recommandation.md";
+import vocaleContent from "../../../../contenus/accueil/offre/ia/reconnaissance-vocale.md";
 ---
 
 <div id="grilleTagsAi" class="sok-offre__grid hex-grid -hidden" data-rows="3" data-cols="5" data-ratio="0.2" data-appeargroup>
 
-  <!-- Polygone Intelligence artifielle -->
-  <PolygoneFlipProg type="-ia" colorBack="-app" backText="ia" />
-  <PolygoneFlipProg type="-ia" colorBack="-iot" backText="ia"/>
-  <PolygoneFlipProg type="-ia" colorBack="-web" backText="ia"/>
-  <PolygoneFlipProg type="-ia" colorBack="-metier" backText="ia"/>
-  <PolygoneFlipProg type="-ia" colorBack="-ia" imageUrl="/src/assets/images/ambiance/ia/image-2.png"/>
+  <!-- Polygone Intelligence artificielle -->
+  <PolygoneFlipExpand type="-ia" colorBack="-iot"    backText="IA & IoT"                   detailMd={iaIotContent as any} />
+  <PolygoneFlipExpand type="-ia" colorBack="-app"    backText="Analyse d'images"            detailMd={analyseImagesContent as any} />
+  <PolygoneFlipExpand type="-ia" colorBack="-web"    backText="Détection de personnes"      detailMd={detectionContent as any} />
+  <PolygoneFlipExpand type="-ia" colorBack="-metier" backText="ChatBot"                     detailMd={chatbotContent as any} />
+  <PolygoneFlipProg   type="-ia" colorBack="-ia"     imageUrl="/src/assets/images/ambiance/ia/image-2.png"/>
 
-  <PolygoneFlipProg type="-ia" colorBack="-app" backText="ia"/>
-  <PolygoneFlipProg type="-ia" colorBack="-iot" backText="ia"/>
-  <PolygoneFlipProg type="-ia" colorBack="-web" backText="ia"/>
-  <PolygoneFlipProg type="-ia" colorBack="-metier" backText="ia"/>
-  <PolygoneFlipProg type="-ia" colorBack="-ia" backText="ia"/>
-  <PolygoneFlipProg type="-ia" colorBack="-ia" imageUrl="/src/assets/images/ambiance/ia/image-1.png"/>
+  <PolygoneFlipExpand type="-ia" colorBack="-ia"     backText="LLM"                         detailMd={llmContent as any} />
+  <PolygoneFlipExpand type="-ia" colorBack="-web"    backText="Génération de contenu"        detailMd={generationContent as any} />
+  <PolygoneFlipExpand type="-ia" colorBack="-metier" backText="Analyse de texte"             detailMd={analyseTexteContent as any} />
+  <PolygoneFlipExpand type="-ia" colorBack="-app"    backText="Prédiction & Recommandation"  detailMd={predictionContent as any} />
+  <PolygoneFlipExpand type="-ia" colorBack="-iot"    backText="Reconnaissance vocale"        detailMd={vocaleContent as any} />
+  <PolygoneFlipProg   type="-ia" colorBack="-ia"     imageUrl="/src/assets/images/ambiance/ia/image-1.png"/>
 
 </div>

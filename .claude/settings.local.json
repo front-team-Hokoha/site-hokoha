@@ -1,7 +1,13 @@
 {
   "permissions": {
     "allow": [
-      "Bash(git restore *)"
+      "Bash(git restore *)",
+      "Bash(/home/ylorgueilleux/.local/bin/graphify query *)",
+      "Bash(cat /home/ylorgueilleux/web/site-web-v3/.claude/settings.json 2>/dev/null || cat /home/ylorgueilleux/.claude/settings.json 2>/dev/null)",
+      "Read(//home/ylorgueilleux/.claude/**)",
+      "Bash(python3)",
+      "Bash(/home/ylorgueilleux/.local/bin/graphify export *)",
+      "Read(//home/ylorgueilleux/.local/share/uv/tools/graphifyy/lib/python3.12/site-packages/graphify/**)"
     ]
   }
 }

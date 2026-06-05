@@ -1,31 +1,36 @@
 ---
 import PolygoneFlipProg from "../../../../components/commun/polygones/PolygoneFlipProg.astro";
 import PolygoneFlipExpand from "../../../../components/commun/polygones/PolygoneFlipExpand.astro";
-import webTestContent from "../../../../contenus/accueil/offre/test.md";
+import uxResponsiveContent from "../../../../contenus/accueil/offre/web/ux-responsive.md";
+import symfonyContent from "../../../../contenus/accueil/offre/web/symfony.md";
+import configurateurContent from "../../../../contenus/accueil/offre/web/configurateur.md";
+import paiementContent from "../../../../contenus/accueil/offre/web/paiement.md";
+import cartographieContent from "../../../../contenus/accueil/offre/web/cartographie.md";
+import streamingContent from "../../../../contenus/accueil/offre/web/streaming.md";
+import ssoContent from "../../../../contenus/accueil/offre/web/sso.md";
+import parsageContent from "../../../../contenus/accueil/offre/web/parsage-donnees.md";
+import websocketContent from "../../../../contenus/accueil/offre/web/websocket.md";
+import pwaContent from "../../../../contenus/accueil/offre/web/pwa.md";
 ---
 
 <div id="grilleTagsWeb" class="sok-offre__grid hex-grid -hidden" data-rows="3" data-cols="5" data-ratio="0.2" data-appeargroup>
 
   <!-- Polygone Solutions web -->
   <PolygoneFlipProg type="-web" colorBack="-web" imageUrl="/src/assets/images/ambiance/web/image-3.png" />
-  <PolygoneFlipProg type="-web" colorBack="-ia" backText="Sécurité Authentification SSO" />
-  <PolygoneFlipExpand
-    type="-web"
-    colorBack="-metier"
-    backText="Test expand"
-    detailMd={webTestContent}
-  />
+  <PolygoneFlipExpand type="-web" colorBack="-ia" backText="Sécurité Authentification SSO" detailMd={ssoContent as any} />
+  <PolygoneFlipExpand type="-web" colorBack="-metier" backText="UX/UI - Responsive" detailMd={uxResponsiveContent as any} />
   <PolygoneFlipProg type="-web" colorBack="-web" imageUrl="/src/assets/images/ambiance/web/image-2.jpg"/>
+
+  <PolygoneFlipExpand type="-web" colorBack="-iot" backText="Configurateur" detailMd={configurateurContent as any} />
+  <PolygoneFlipExpand type="-web" colorBack="-app" backText="Streaming Vidéo" detailMd={streamingContent as any} />
+  <PolygoneFlipExpand type="-web" colorBack="-app" backText="Cartographie" detailMd={cartographieContent as any} />
+  <PolygoneFlipExpand type="-web" colorBack="-web" backText="Système de paiement" detailMd={paiementContent as any} />
   
-  <PolygoneFlipProg type="-web" colorBack="-iot" backText="Configurateur"/>
-  <PolygoneFlipProg type="-web" colorBack="-app" backText="Streaming Vidéo"/>
-  <PolygoneFlipProg type="-web" colorBack="-app" backText="Cartographie" />
-  <PolygoneFlipProg type="-web" colorBack="-web" backText="Système de paiement"/>
-  
-  <PolygoneFlipProg type="-web" />
-  <PolygoneFlipProg type="-web" colorBack="-iot" backText="Symfony"/>
+  <PolygoneFlipExpand type="-web" colorBack="-app" backText="Web Socket" detailMd={websocketContent as any} />
+  <PolygoneFlipExpand type="-web" colorBack="-iot" backText="Symfony" detailMd={symfonyContent as any} />
   <PolygoneFlipProg type="-web" colorBack="-web" imageUrl="/src/assets/images/ambiance/web/image-1.jpg"/>
-  <PolygoneFlipProg type="-web" colorBack="-web" backText="..."/>
+  <PolygoneFlipExpand type="-web" colorBack="-web" backText="Parsage de données" detailMd={parsageContent as any} />
+  <PolygoneFlipExpand type="-web" colorBack="-metier" backText="PWA" detailMd={pwaContent as any} />
   
 </div>
 
