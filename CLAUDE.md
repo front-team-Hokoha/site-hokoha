@@ -2,6 +2,13 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Documentation
+
+Fichiers `.md` de documentation → **source canonique sur R:** à éditer directement.
+
+Chemin WSL : `/mnt/r/E-PRODUCTION/01-DEVELOPPEMENT/44-Hokoha-Site Web/c-CONCEPTION`
+
+
 ## Commands
 
 ```bash
