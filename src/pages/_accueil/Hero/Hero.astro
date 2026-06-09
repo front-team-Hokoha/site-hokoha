@@ -111,9 +111,9 @@ const grilleBottom = [
    
          <div class="col col-9">
             <div class="oka-spacer  -xxl oka-hide--md" aria-hidden="true"></div>
-            <div class="oka-spacer  -lg oka-show--md" aria-hidden="true"></div>
+            <div class="oka-spacer  -md oka-show--md" aria-hidden="true"></div>
 
-            <div class="oka-spacer  -xxl" aria-hidden="true"></div>
+            <div class="oka-spacer  -xxl" oka-hide--md aria-hidden="true"></div>
    
 
             <Image
@@ -176,7 +176,7 @@ const grilleBottom = [
             <GrilleIntro
                cols="4"
                rows="1"
-               dataAttrs={{ appearGroup: "", delay: "1.5" }}
+               dataAttrs={{ appearGroup: "", delay: "1.5" , offsetLg: "top 100%"  }}
                items={grilleBottom}
             />
             <div class="oka-spacer -xxl" aria-hidden="true"></div>
@@ -188,7 +188,7 @@ const grilleBottom = [
 
 
 
-<style lang="scss" is:global>
+<style lang="scss">
 
    @use "../../../styles/oka-design-system/2-elements/typography-brand/texts/texts.scss" as *;
 

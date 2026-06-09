@@ -2,7 +2,7 @@
 // ===== Composants utilisés =====
 
 import { Image } from 'astro:assets';
-// import ImageSok from "../../../../components/commun/ImageSok.astro";
+import ImageSok from "../../../../components/commun/ImageSok.astro";
 // import Revealtext from "../../../../animations/RevealText.astro";
 // import MediaWrapper from "../../commun/MediaWrapper.astro";
 
@@ -36,7 +36,7 @@ const savoirFaires = Object.values(
    
         <div class="side-wrapper">
           <div class="sok-card__side">
-            <div class="oka-h -sm -secondary">{savoirFaire.frontmatter.tag}</div>
+            <div class="oka-data -lg -secondary">{savoirFaire.frontmatter.tag}</div>
 
             <span class="oka-data -sm -strong">
               {savoirFaire.frontmatter.num}
@@ -91,9 +91,9 @@ const savoirFaires = Object.values(
           <div class="image-wrapper">
               {/* <div class="oka-spacer -xl -spacing" aria-hidden="true" /> */}
 
-              {/* <figure class="sok-card__image-inner">
+              {/**/} <figure class="sok-card__image-inner">
                 <ImageSok imagePath={savoirFaire.frontmatter.src} altText={savoirFaire.frontmatter.alt} />
-              </figure> */}
+              </figure> 
             </div> 
 
             
@@ -129,10 +129,10 @@ const savoirFaires = Object.values(
 
             <div class="texts-wrapper ">
               <div class="sok-card__content">
-               <div class="oka-spacer  -xxl" aria-hidden="true"></div>
+               <!-- <div class="oka-spacer  -xxl" aria-hidden="true"></div>
                 <div class="oka-spacer  -xxl" aria-hidden="true"></div>
                 <div class="oka-spacer  -xxl" aria-hidden="true"></div>	
-                <div class="oka-spacer  -xxl" aria-hidden="true"></div>
+                <div class="oka-spacer  -xxl" aria-hidden="true"></div> -->
                 
                 <div class="cube-wrapper">
                   <Cube client:visible />
@@ -164,10 +164,11 @@ const savoirFaires = Object.values(
 
 
   .cube-wrapper {
-    position: absolute;
+    position: relative;
+    border:1px solid red;
     top: 0%;
-    left: 80%;
-    transform: translateX(-50%);
+    left: 0%;
+    //transform: translateX(-50%);
     width: 500px;
     height: 500px;
     z-index: 10;
@@ -462,7 +463,7 @@ const savoirFaires = Object.values(
 
       const tl = gsap.timeline({
         scrollTrigger: {
-          trigger: ".sok-sf", // Première section de SavoirFaire.astro
+          trigger: "#sok-sf", // Première section de SavoirFaire.astro
           start: "top top",
           end: () => `+=${totalWidth}`,
           scrub: true,

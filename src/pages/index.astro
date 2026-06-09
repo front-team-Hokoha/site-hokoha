@@ -15,6 +15,9 @@ import Entreprise from "./_accueil/Entreprise/Entreprise.astro";
 import Avantages from '../components/commun/avantages/Avantages.astro';
 import Avantage from '../components/commun/avantages/Avantage.astro';
 
+import Revealtext from "../animations/RevealText.astro";
+
+
 // Props pour le conteu de meta:description
 const { descContent = "lorem ipsum" } = Astro.props;
 ---
@@ -29,17 +32,17 @@ const { descContent = "lorem ipsum" } = Astro.props;
 		<span class="oka-spinner"></span>
 	</button>
 	
-
 	<Offres /> 
+
 	<!-- La hauteur des spacer , incide sur le scroll -->
-	<div class="oka-spacer  -xxl" aria-hidden="true"></div>
-	<div class="oka-spacer  -xxl" aria-hidden="true"></div>
 	<!-- <div class="oka-spacer  -xxl" aria-hidden="true"></div>
+	<div class="oka-spacer  -xxl" aria-hidden="true"></div>
+	<div class="oka-spacer  -xxl" aria-hidden="true"></div>
 	<div class="oka-spacer  -xxl" aria-hidden="true"></div>	
 	<div class="oka-spacer  -xxl" aria-hidden="true"></div>
 	<div class="oka-spacer  -xxl" aria-hidden="true"></div> -->
 	
-	<!-- <SavoirFaire /> -->
+	<SavoirFaire />
 
 	<div class="oka-spacer  -xxl" aria-hidden="true"></div>
 	
@@ -57,10 +60,13 @@ const { descContent = "lorem ipsum" } = Astro.props;
 			<div class="col col-1"></div>
 			
 			<div class="col col-14">
+
+
 				<h2 class="oka-h -xl">
 					Lorem ipsum dolor sit amet consectetur 
 					elementum magna odio.
 				</h2>
+
 
 				<div class="oka-spacer -lg" aria-hidden="true"></div>
 
@@ -120,6 +126,7 @@ const { descContent = "lorem ipsum" } = Astro.props;
 	}
 
 </style>
+
 
 <script is:inline data-astro-rerun>
 	(() => {

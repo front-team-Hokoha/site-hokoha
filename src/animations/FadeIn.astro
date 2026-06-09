@@ -29,6 +29,7 @@
             const delay = element.dataset.delay ? parseFloat(element.dataset.delay) : 0;
 
             gsap.to(element, {
+                markers: true,
                 opacity: 1,
                 duration: 6,
                 delay,
@@ -36,6 +37,7 @@
                 scrollTrigger: {
                     trigger: element,
                     start: startPosition,
+
                     toggleActions: "play none none none"
                 }
             });

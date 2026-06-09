@@ -130,7 +130,7 @@ import PictoLight from "./PictoLight.astro";
 
 		width: auto;
 		margin: 0;
-		padding: 1rem;
+		padding: 0.5rem 1rem;
 
 		background-color: var(--oka-color-layer-floor-0);
 		border-radius: 0.5rem;
@@ -165,6 +165,9 @@ import PictoLight from "./PictoLight.astro";
 			left: 1rem;
 			right: 1rem;
 
+			padding: 1rem 1rem;
+		}
+		@include breakpoint(xl) {
 			padding: 2.5rem 1rem;
 		}
 	}

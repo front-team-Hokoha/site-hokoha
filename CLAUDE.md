@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Fichiers `.md` de documentation → **source canonique sur R:** à éditer directement.
 
-Chemin WSL : `/mnt/r/E-PRODUCTION/01-DEVELOPPEMENT/44-Hokoha-Site Web/c-CONCEPTION`
+Chemin WSL : `/mnt/production/01-DEVELOPPEMENT/44-Hokoha-Site Web/c-CONCEPTION`
 
 
 ## Commands
