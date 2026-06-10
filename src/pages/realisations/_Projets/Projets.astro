@@ -1,6 +1,35 @@
 ---
 import Projet from "./Projet.astro"
 import PolygoneStatic from "../../../components/commun/polygones/PolygoneStatic.astro";
+
+// Interfaces pour sécuriser le typage TypeScript
+interface ProjetFrontmatter {
+  title?: string;
+  subtitle?: string;
+  polyColor?: string;
+}
+
+interface MarkdownInstance {
+  file: string;
+  frontmatter: ProjetFrontmatter;
+}
+
+// Récupération dynamique de tous les fichiers .md du dossier projets
+const files = import.meta.glob("../../../contenus/projets/*.md", { eager: true });
+const markdownFiles = Object.values(files) as MarkdownInstance[];
+
+// Préparation des données pour la boucle HTML
+const listeProjets = markdownFiles.map((file) => {
+  const slug = file.file.split("/").pop()?.replace(".md", "");
+  return {
+    slug,
+    title: file.frontmatter.title ?? "PROJECT_NAME",
+    subtitle: file.frontmatter.subtitle ?? "00",
+    color: file.frontmatter.polyColor ?? "-web" // Couleur par défaut si non renseignée dans le .md
+  };
+});
+
+const baseUrl = import.meta.env.BASE_URL;
 ---
 
 <div class="flex-grid">
@@ -8,75 +37,27 @@ import PolygoneStatic from "../../../components/commun/polygones/PolygoneStatic.
 
    <div class="col col-10">
       <div class="oka-grid240">   
-         <Projet linkRedirection={`${import.meta.env.BASE_URL}realisations/hibou`}>
-            <PolygoneStatic color="-web" modifier="-isBackground"/>
-   
-            <h2 class="oka-h -secondary -xl">#22</h2>
-            <h3 class="oka-h -sm">Hibou</h3>
-         </Projet>
-   
-         <Projet>
-            <PolygoneStatic color="-metier"  modifier="-isBackground"/>
-   
-            <h2 class="oka-h -secondary -xl">#33</h2>
-            <h3 class="oka-h -sm">Hugo</h3>
-         </Projet>
-   
-         <Projet>
-            <PolygoneStatic color="-app"  modifier="-isBackground"/>
-            <h2 class="oka-h -secondary -xl">#53</h2>
-            <h3 class="oka-h -sm">Pegase</h3>
-         </Projet>
-   
-         <Projet>
-            <PolygoneStatic color="-ia" modifier="-isBackground"/>
-            <h2 class="oka-h -secondary -xl">#20</h2>
-            <h3 class="oka-h -sm">Travel</h3>
-         </Projet>
-   
-         <Projet>
-            <PolygoneStatic color="-iot"  modifier="-isBackground"/>
-            <h2 class="oka-h -secondary -xl">#51</h2>
-            <h3 class="oka-h -sm">Ramses</h3>
-         </Projet>
-   
-         <Projet>
-            <PolygoneStatic color="-web"  modifier="-isBackground"/>
-            <h2 class="oka-h -secondary -xl">#33</h2>
-            <h3 class="oka-h -sm">Hugo</h3>
-         </Projet>
-   
-         <Projet>
-            <PolygoneStatic color="-metier"  modifier="-isBackground"/>
-            <h2 class="oka-h -secondary -xl">#53</h2>
-            <h3 class="oka-h -sm">Pegase</h3>
-         </Projet>
-   
-         <Projet>
-            <PolygoneStatic color="-app"  modifier="-isBackground"/>
-            <h2 class="oka-h -secondary -xl">#00</h2>
-            <h3 class="oka-h -sm">WeCERT</h3>
-         </Projet>
+         
+         {listeProjets.map((projet) => (
+            <Projet linkRedirection={`${baseUrl}realisations/${projet.slug}`}>
+               <PolygoneStatic color={projet.color} modifier="-isBackground"/>
+      
+               <h2 class="oka-h -secondary -xl">#{projet.subtitle}</h2>
+               <h3 class="oka-h -sm">{projet.title}</h3>
+            </Projet>
+         ))}
+
       </div>
    </div>
 </div>
 
-
 <style lang="scss">
-   // @use "../../styles/oka-design-system/1-bases/ripple/ripple.scss" as *;  
-
    .oka-grid240 {
-      // gap: 0;
       position: relative;
       column-gap: 1rem;
    }
 
-   // .sok-columns {
-   //    grid-template-columns: repeat(3, 1fr);
-   // }
-
    * {
       color : #fff;
    }
-
 </style>

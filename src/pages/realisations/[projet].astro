@@ -2,37 +2,363 @@
 // ===== Layout =====
 import Layout from "../../layouts/Layout.astro";
 
-import Hibou from "./_Projets/components/Hibou.astro"
+// ===== Composants de la page =====
+import MediaWrapper from "../../components/commun/MediaWrapper.astro";
+import VideoSok from "../../components/commun/VideoSok.astro";
+import ImageSok from "../../components/commun/ImageSok.astro";
+import RevealText from "../../animations/RevealText.astro";
+import Typper from "../../animations/tipper/Typper.astro";
+import GlobalStyles from "../../components/commun/GlobalStyles.astro";
 
-export function getStaticPaths() {
-   return [
-      { params: { projet: "hibou" } },
-      { params: { projet: "travel" } },
-      { params: { projet: "ramses" } },
-      { params: { projet: "wecert" } },
-      { params: { projet: "pegase" } },
-      { params: { projet: "hugo" } },
-   ];
+// Interface pour typer correctement le Frontmatter des fichiers Markdown
+interface ProjetFrontmatter {
+  title?: string;
+  subtitle?: string;
+  label: string;
+  heroParagraph?: string;
+  type?: string;
+  secteur?: string;
+  prestations?: string;
+  annee?: string;
+  technologies?: Array<{ src: string; alt: string }>;
+  videoHero?: string;
+  videoThumbnail?: string;
+  imageHero?: string;
+  contexteTitle?: string;
+  contexteParagraph?: string;
+  contexteImage?: string;
+  fonctionnalitesTitle?: string;
+  fonctionnalitesParagraph1?: string;
+  fonctionnalitesParagraph2?: string;
+  mockupImage1?: string;
+  mockupImage2?: string;
 }
 
-const { projet } = Astro.params;
+// Interface pour typer l'objet fichier retourné par l'import
+interface MarkdownInstance {
+  file: string;
+  frontmatter: ProjetFrontmatter;
+}
 
-const components = {
-   hibou: Hibou,
-   // travel: Travel,
-   // ramses: Ramses,
-   // wecert: Wecert,
-   // pegase: Pegase,
-   // hugo: Hugo,
-};
+// Génération dynamique des routes à partir des fichiers Markdown
+export async function getStaticPaths() {
 
-const ProjectComponent = components[projet as keyof typeof components];
+  const files = import.meta.glob("../../contenus/projets/*.md", { eager: true });
+  const markdownFiles = Object.values(files) as MarkdownInstance[];
+  
+  return markdownFiles.map((file: MarkdownInstance) => {
+
+    // On extrait le nom du fichier pour en faire le paramètre de l'URL (ex: hibou.md -> hibou)
+    const slug = file.file.split("/").pop()?.replace(".md", "");
+    
+    return {
+      params: { projet: slug },
+      props: { projectData: file.frontmatter } // On passe les données en props
+    };
+  });
+}
+
+// Récupération des données du projet pour la page actuelle
+const { projectData } = Astro.props as { projectData: ProjetFrontmatter };
 ---
 
-<Layout title={projet || "Projet"} description={`Découvrez en détail notre réalisation pour le projet ${projet}.`}>
-   <!-- Retourne le composant, si il existe -->
-   {ProjectComponent ? <ProjectComponent /> : null}
-   
-   <!-- autre équivalant  -->
-   <!-- {ProjectComponent && <ProjectComponent />} -->
+<Layout 
+  title={projectData.title || "Projet"} 
+  description={`Découvrez en détail notre réalisation pour le projet ${projectData.title}.`}
+>
+  <div class="oka-appWrap -fluid oka-lightMode oka-surface">
+    <section class="_ctnr-inline">
+      <div class="oka-spacer -xl" aria-hidden="true"></div>
+
+      <div class="flex-grid">
+        <div class="col col-16">
+          <div class="oka-spacer -lg" aria-hidden="true"></div>
+
+          <div class="sok-projet__header-row">
+            <div class="sok-projet__header-sidebar">
+              <RevealText>
+                <div class="oka-data -xs">
+                  <Typper text="NOS RÉALISATIONS."/>
+                </div>
+              </RevealText>
+            </div>
+
+            <div class="sok-projet__header-content">
+              <RevealText>
+                <h1 class="oka-h -xl">
+                  {projectData.title} <span class="oka-h -md">{projectData.subtitle}</span>
+                </h1>
+              </RevealText>
+              <p class="sok-paragraph oka-text -lg">
+                {projectData.heroParagraph}
+              </p>
+            </div>
+          </div>
+
+          <div class="oka-spacer -xl" aria-hidden="true"></div>
+
+          <div class="sok-projet__container">
+            <div class="sok-projet__sidebar">
+              <ul class="sok-projet__infos-list">
+                <li class="sok-projet__infos-item">
+                  <h3 class="oka-h -sm">Type</h3>
+                  <p class="oka-text">{projectData.type}</p>
+                </li>
+                <li class="sok-projet__infos-item">
+                  <h3 class="oka-h -sm">Secteur</h3>
+                  <p class="oka-text">{projectData.secteur}</p>
+                </li>
+                <li class="sok-projet__infos-item">
+                  <h3 class="oka-h -sm">Prestations</h3>
+                  <p class="oka-text">{projectData.prestations}</p>
+                </li>
+                <li class="sok-projet__infos-item">
+                  <h3 class="oka-h -sm">Année</h3>
+                  <p class="oka-text">{projectData.annee}</p>
+                </li>
+                <li class="sok-projet__infos-item">
+                  <h3 class="oka-h -xs -crop">Technologies</h3>
+                  <div class="oka-spacer -sm" aria-hidden="true"></div>
+                  <div class="sok-projet__technologies">
+                    {projectData.technologies?.map((tech: any) => (
+                      <img src={tech.src} alt={tech.alt} />
+                    ))}
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="sok-projet__content-container">
+              
+              <div class="sok-projet__content-wrapper">
+
+                <!-- Condition ternaire : si pas de vidéo = on affiche l'image -->
+                <MediaWrapper ratio="16/9" radius="sm">
+                  {projectData.videoHero ? (
+                    <VideoSok 
+                      srcVideo={projectData.videoHero} 
+                      typeVideo="mp4" 
+                      thumbnail={projectData.videoThumbnail}
+                    />
+                  ) : (
+                    <ImageSok 
+                      imagePath={projectData.imageHero} 
+                      altText={`Illustration principale du projet ${projectData.title}`} 
+                    />
+                  )}
+                </MediaWrapper>
+              </div>
+
+              <div class="oka-spacer -xl" aria-hidden="true"></div>
+
+              <div class="sok-projet__content-wrapper">
+                <div class="sok-projet__content">
+                  <h3 class="oka-h -sm">{projectData.contexteTitle}</h3>
+                  <p class="oka-text -lg sok-paragraph">
+                    {projectData.contexteParagraph}
+                  </p>
+                </div>
+                <MediaWrapper ratio="3/2" radius="sm">
+                  <ImageSok imagePath={projectData.contexteImage} altText="Illustration contexte" />
+                </MediaWrapper>
+              </div>
+
+              <div class="oka-spacer -xl" aria-hidden="true"></div>
+
+              <div class="sok-projet__content-wrapper">
+                <div class="sok-projet__content">
+                  <h3 class="oka-h -sm">{projectData.fonctionnalitesTitle}</h3>
+                  <div class="sok-projet__text-wrapper">
+                    <p class="oka-text -lg sok-paragraph">
+                      {projectData.fonctionnalitesParagraph1}
+                    </p>
+                    <div class="oka-spacer -md" aria-hidden="true"></div>
+                    <p class="oka-text -lg sok-paragraph">
+                      {projectData.fonctionnalitesParagraph2}
+                    </p>
+                  </div>
+                </div>
+
+                <div class="sok-projet__media-wrapper">
+                  <MediaWrapper ratio="3/2" radius="sm">
+                    <ImageSok imagePath={projectData.mockupImage1} altText="Mockup 1" />
+                  </MediaWrapper>
+                  <MediaWrapper ratio="3/2" radius="sm">
+                    <ImageSok imagePath={projectData.mockupImage2} altText="Mockup 2" />
+                  </MediaWrapper>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="oka-spacer -xl" aria-hidden="true"></div>
+      <div class="oka-spacer -xl" aria-hidden="true"></div>
+    </section>
+  </div>
 </Layout>
+
+<GlobalStyles/>
+
+<style lang="scss">
+
+  @use "../../styles/oka-design-system/0-abstracts/breakpoints/_breakpoints" as *;
+
+  :root { 
+    --col-size: calc(100dvw / 16); 
+  }
+
+  .oka-appWrap {
+
+    @include breakpoint(xs) { 
+      padding: 0 2rem; 
+    }
+
+    @include breakpoint(lg) { 
+      padding: 0 calc(var(--col-size) * 1); 
+    }
+  }
+
+  .-spacing { 
+    @include breakpoint(sm) { 
+      display: none; 
+    } 
+  }
+
+  .oka-h.-xl { 
+    display: inline-flex; 
+    align-items: baseline; 
+    gap: 1rem; 
+    padding: 0; 
+  }
+
+  .oka-h.-sm { 
+    padding: 0; 
+  }
+
+  .sok-paragraph { 
+    padding: 0; 
+
+    @include breakpoint(md) { 
+      width: 100%; 
+    } 
+  }
+
+  .sok-projet__technologies {
+    display: grid; 
+    grid-template-columns: repeat(3, 4rem); 
+    gap: 1rem;
+
+    img { 
+      width: 4rem; 
+      height: auto; 
+    }
+  }
+
+  .sok-projet__header-row {
+    display: flex; 
+    flex-direction: column; 
+    width: 80%;
+
+    @include breakpoint(sm) { 
+      flex-direction: row; 
+    }
+
+    .sok-projet__header-sidebar { 
+      width: 100%; 
+
+      @include breakpoint(sm) { 
+        flex: 0 0 calc((var(--col-size) * 4) - .375rem); 
+      } 
+    }
+
+    .sok-projet__header-content {
+      flex: 1;
+
+      .sok-paragraph {
+        padding: 0; 
+        margin-bottom: 0; 
+        text-align: justify;
+
+        @include breakpoint(md) { 
+          width: 100%; 
+          max-width: calc(var(--col-size) * 8); 
+          text-align: start; 
+        }
+      }
+    }
+  }
+
+  .sok-projet__container {
+    display: flex; 
+    flex-direction: column; 
+    width: 80%;
+
+    @include breakpoint(sm) { 
+      flex-direction: row; 
+    }
+
+    .sok-projet__sidebar {
+      width: 100%; 
+
+      @include breakpoint(sm) { 
+        flex: 0 0 calc((var(--col-size) * 4) - .375rem); 
+      }
+
+      .sok-projet__infos-list {
+        display: flex; 
+        flex-direction: column; 
+        gap: 1rem; 
+        box-sizing: border-box; 
+        margin: 0; 
+        padding: 0; 
+        list-style-type: none;
+
+        @include breakpoint(sm) { 
+          position: sticky; 
+          top: 6rem; 
+          left: 0; 
+        }
+      }
+    }
+
+    .sok-projet__content-wrapper {
+      width: 100%; 
+      
+      @include breakpoint(sm) { 
+        flex: 0 0 calc(var(--col-size) * 10); 
+      }
+
+      .sok-projet__content {
+        display: flex; 
+        flex-direction: column; 
+        padding-bottom: 3rem;
+
+        .sok-paragraph {
+          margin-bottom: 0; 
+          text-align: justify;
+
+          @include breakpoint(md) { 
+            width: 100%; 
+            max-width: calc(var(--col-size) * 8); 
+            text-align: start; 
+          }
+        }
+      }
+
+      .sok-projet__media-wrapper { 
+        display: flex; 
+        flex-direction: column; 
+        gap: 1.5rem; 
+        
+        @include breakpoint(md) { 
+          flex-direction: row; 
+        } 
+      }
+      
+    }
+  }
+</style>
