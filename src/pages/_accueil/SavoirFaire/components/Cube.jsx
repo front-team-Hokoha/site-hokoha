@@ -2,23 +2,77 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 
-// Taille cubie + espacement entre cubies
-// .claude 09/06/2026
-const CUBIE_SIZE = 2.5;
-const GAP = 0.1;
-const STEP = CUBIE_SIZE + GAP;
+// =============================================================================
+// CONFIGURATION — tous les réglages ajustables du composant
+// .claude 10/06/2026
+// =============================================================================
 
-// Couleurs standard Rubik's cube (schéma occidental)
-// .claude 09/06/2026
+// --- Géométrie ---------------------------------------------------------------
+const CUBIE_SIZE = 2.5;   // taille d'un cubie en unités Three.js
+const GAP        = 0.3;   // espacement entre cubies
+const STEP       = CUBIE_SIZE + GAP; // calculé — ne pas modifier
+
+// --- Couleurs faces (schéma occidental standard) -----------------------------
 const COLORS = {
-  right:  0xC41E3A,
-  left:   0xFF6000,
-  top:    0xFFFFFF,
-  bottom: 0xFFD500,
-  front:  0x009B48,
-  back:   0x0051A2,
-  inner:  0x1a1a1a,
+right:  0xF4A261, // pêche
+left:   0x90BE6D, // herbe
+top:    0xFFFFFF, // blanc
+bottom: 0xFFD166, // miel
+front:  0x457B9D, // bleu céruléen
+back:   0xA8DADC, // azur doux
+
+  inner:  0x1a1a1a, // faces internes (invisibles côté extérieur)
 };
+const COLORS_old = {
+  right:  0xC41E3A, // droite  → rouge
+  left:   0xFF6000, // gauche  → orange
+  top:    0xFFFFFF, // dessus  → blanc
+  bottom: 0xFFD500, // dessous → jaune
+  front:  0x009B48, // avant   → vert
+  back:   0x0051A2, // arrière → bleu
+  inner:  0x1a1a1a, // faces internes (invisibles côté extérieur)
+};
+
+
+// --- Caméra ------------------------------------------------------------------
+const CAM_FOV      = 40;               // angle de champ en degrés — petit = moins de déformation
+const CAM_POS      = [13, 11, 13];     // position [x, y, z] — plus loin = cube plus petit
+
+// --- Orientation initiale du cube --------------------------------------------
+// x négatif = face du dessus vers caméra, y = rotation horizontale (PI/4 = 45° isométrique)
+const CUBE_ROT_X   = 0;
+const CUBE_ROT_Y   = Math.PI / 4;
+
+// --- Lumières ----------------------------------------------------------------
+const AMBIENT_INTENSITY     = 1.2;        // lumière ambiante — éclaire uniformément
+const SUN_INTENSITY         = 2.5;        // lumière directionnelle — crée les ombres/reflets
+const SUN_POS               = [8, 12, 6]; // position [x, y, z] de la lumière directionnelle
+
+// --- Animation d'entrée (assemblage) ----------------------------------------
+const ENTRY_SCATTER_RANGE   = 80;   // amplitude de la dispersion initiale des cubies
+const ENTRY_MOVE_DURATION   = 1.4;  // durée du déplacement vers position finale (secondes)
+const ENTRY_SCALE_DURATION  = 0.7;  // durée de l'apparition en scale
+const ENTRY_STAGGER         = 0.008; // délai entre chaque cubie (secondes)
+
+// --- Rotation des couches ----------------------------------------------------
+const ROTATE_DURATION_USER     = 0.35; // durée rotation déclenchée par l'utilisateur (secondes)
+const ROTATE_DURATION_SCRAMBLE = 0.12; // durée rotation pendant le scramble/reset (secondes)
+
+// --- Scramble ----------------------------------------------------------------
+const SCRAMBLE_MOVES = 8; // nombre de mouvements aléatoires au démarrage
+
+// --- Auto-rotation (idle) ----------------------------------------------------
+const IDLE_DELAY    = 2000;   // ms d'inactivité avant déclenchement de l'auto-rotation
+const AUTO_SPEED_Y  = 0.0003; // vitesse rotation axe Y (rad/frame)
+const AUTO_SPEED_X  = 0.4;    // ratio vitesse X par rapport à Y (0 = pas de X, 1 = même vitesse)
+const AUTO_FADE     = 0.02;   // vitesse du fondu entrée/sortie de l'auto-rotation (par frame)
+
+// --- Interaction drag --------------------------------------------------------
+const DRAG_SENSITIVITY  = 0.005; // sensibilité du drag pour rotation du cube entier
+const DRAG_INERTIA      = 0.99;  // coefficient de freinage (0.99 = longue inertie, 0.5 = stop rapide)
+const DRAG_THRESH_LAYER = 8;     // pixels minimum avant de déclencher une rotation de couche
+
+// =============================================================================
 
 export default function RubiksCube() {
   const mountRef = useRef(null);
@@ -40,12 +94,12 @@ export default function RubiksCube() {
       // ===== SCENE =====
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(
-        40,
+        CAM_FOV,
         mountEl.clientWidth / mountEl.clientHeight,
         0.1,
         1000
       );
-      camera.position.set(13, 11, 13);
+      camera.position.set(...CAM_POS);
       camera.lookAt(0, 0, 0);
 
       const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
@@ -56,18 +110,15 @@ export default function RubiksCube() {
       mountEl.appendChild(renderer.domElement);
 
       // ===== LUMIÈRES =====
-      // .claude 09/06/2026
-      scene.add(new THREE.AmbientLight(0xffffff, 1.2));
-      const sun = new THREE.DirectionalLight(0xffffff, 2.5);
-      sun.position.set(8, 12, 6);
+      scene.add(new THREE.AmbientLight(0xffffff, AMBIENT_INTENSITY));
+      const sun = new THREE.DirectionalLight(0xffffff, SUN_INTENSITY);
+      sun.position.set(...SUN_POS);
       scene.add(sun);
 
       // ===== GROUPE CUBE =====
       const cubeGroup = new THREE.Group();
       scene.add(cubeGroup);
-      // Vue presque isométrique de dessus : x négatif = top face vers caméra, y=45°
-      // .claude 09/06/2026
-      cubeGroup.rotation.set(0, Math.PI / 4, 0);
+      cubeGroup.rotation.set(CUBE_ROT_X, CUBE_ROT_Y, 0);
 
       // ===== 27 CUBIES =====
       // Chaque cubie stocke sa position logique lp:{x,y,z} dans {-1,0,1}³
@@ -106,14 +157,14 @@ export default function RubiksCube() {
       // ===== ANIMATION D'ENTRÉE =====
       cubies.forEach((c, i) => {
         c.position.set(
-          (Math.random() - 0.5) * 80,
-          (Math.random() - 0.5) * 80,
-          (Math.random() - 0.5) * 80,
+          (Math.random() - 0.5) * ENTRY_SCATTER_RANGE,
+          (Math.random() - 0.5) * ENTRY_SCATTER_RANGE,
+          (Math.random() - 0.5) * ENTRY_SCATTER_RANGE,
         );
         c.scale.set(0, 0, 0);
         const { x, y, z } = c.userData.lp;
-        gsap.to(c.position, { x: x * STEP, y: y * STEP, z: z * STEP, duration: 1.4, ease: "power4.out", delay: i * 0.008 });
-        gsap.to(c.scale,    { x: 1, y: 1, z: 1,                       duration: 0.7, ease: "back.out(1.6)", delay: i * 0.008 });
+        gsap.to(c.position, { x: x * STEP, y: y * STEP, z: z * STEP, duration: ENTRY_MOVE_DURATION,  ease: "power4.out",    delay: i * ENTRY_STAGGER });
+        gsap.to(c.scale,    { x: 1, y: 1, z: 1,                       duration: ENTRY_SCALE_DURATION, ease: "back.out(1.6)", delay: i * ENTRY_STAGGER });
       });
 
       // ===== ROTATION D'UNE COUCHE =====
@@ -124,9 +175,7 @@ export default function RubiksCube() {
       let animating = false;
       const moveHistory = [];
 
-      // duration : 0.35 = interaction user, valeur plus basse pour scramble/reset
-      // .claude 09/06/2026
-      const rotateFace = (axis, layerVal, dir, onDone, track = true, duration = 0.35) => {
+      const rotateFace = (axis, layerVal, dir, onDone, track = true, duration = ROTATE_DURATION_USER) => {
         if (animating) return;
         animating = true;
         if (track) moveHistory.push({ axis, layerVal, dir });
@@ -183,7 +232,6 @@ export default function RubiksCube() {
       // ===== SCRAMBLE =====
       // Pré-génère les moves, les stocke pour pouvoir les inverser au reset
       // .claude 09/06/2026
-      const SCRAMBLE_MOVES = 18;
       const AXES   = ['x', 'y', 'z'];
       const LAYERS = [-1, 0, 1];
 
@@ -196,12 +244,13 @@ export default function RubiksCube() {
       const runScramble = (idx) => {
         if (idx >= scrambleMoves.length) { resetIdle(); return; }
         const { axis, layerVal, dir } = scrambleMoves[idx];
-        rotateFace(axis, layerVal, dir, () => runScramble(idx + 1), true, 0.12);
+        rotateFace(axis, layerVal, dir, () => runScramble(idx + 1), true, ROTATE_DURATION_SCRAMBLE);
       };
 
       // Lancer le scramble après l'animation d'entrée, auto-rotation démarre immédiatement
       // .claude 09/06/2026
-      setTimeout(() => { autoRotating = true; runScramble(0); }, 1800);
+      const ENTRY_TOTAL = (ENTRY_MOVE_DURATION + 26 * ENTRY_STAGGER) * 1000;
+      setTimeout(() => { autoRotating = true; runScramble(0); }, ENTRY_TOTAL);
 
       // ===== RESET VERS ÉTAT RÉSOLU =====
       // Rejoue tout moveHistory (scramble + moves user) à l'envers, dir inversée
@@ -210,7 +259,7 @@ export default function RubiksCube() {
       const runUnscramble = (snapshot, idx) => {
         if (idx < 0) { moveHistory.length = 0; resetIdle(); return; }
         const { axis, layerVal, dir } = snapshot[idx];
-        rotateFace(axis, layerVal, -dir, () => runUnscramble(snapshot, idx - 1), false, 0.12);
+        rotateFace(axis, layerVal, -dir, () => runUnscramble(snapshot, idx - 1), false, ROTATE_DURATION_SCRAMBLE);
       };
 
       const handleReset = () => {
@@ -238,9 +287,6 @@ export default function RubiksCube() {
       let velX = 0, velY = 0;
 
       // Auto-rotation douce après inactivité, s'estompe au retour d'interaction
-      // .claude 09/06/2026
-      const IDLE_DELAY = 2000;
-      const AUTO_SPEED = 0.0003;
       let idleTimer    = null;
       let autoRotating = false;
       let autoOpacity  = 0;
@@ -254,12 +300,11 @@ export default function RubiksCube() {
       // Rotation couche (drag sur un cubie)
       // normalWorld : normale de la face cliquée en espace monde
       let faceHit = null;
-      const DRAG_THRESH = 8;
 
       // Bloquer interaction pendant l'animation d'entrée + scramble
       // .claude 09/06/2026
       let interactionEnabled = false;
-      setTimeout(() => { interactionEnabled = true; }, 1800 + SCRAMBLE_MOVES * 380);
+      setTimeout(() => { interactionEnabled = true; }, ENTRY_TOTAL + SCRAMBLE_MOVES * (ROTATE_DURATION_SCRAMBLE * 1000 + 20));
 
       const onDown = (e) => {
         if (!interactionEnabled || animating) return;
@@ -287,8 +332,8 @@ export default function RubiksCube() {
         if (animating) return;
 
         if (wholeDrag) {
-          velX = (e.clientX - prevMouse.x) * 0.005;
-          velY = (e.clientY - prevMouse.y) * 0.005;
+          velX = (e.clientX - prevMouse.x) * DRAG_SENSITIVITY;
+          velY = (e.clientY - prevMouse.y) * DRAG_SENSITIVITY;
           prevMouse = { x: e.clientX, y: e.clientY };
           return;
         }
@@ -296,7 +341,7 @@ export default function RubiksCube() {
         if (!faceHit) return;
         const dx = e.clientX - faceHit.mouseStart.x;
         const dy = e.clientY - faceHit.mouseStart.y;
-        if (Math.sqrt(dx * dx + dy * dy) < DRAG_THRESH) return;
+        if (Math.sqrt(dx * dx + dy * dy) < DRAG_THRESH_LAYER) return;
 
         // Direction du drag en espace monde (plan caméra)
         const camRight  = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
@@ -336,15 +381,16 @@ export default function RubiksCube() {
       let raf;
       const loop = () => {
         raf = requestAnimationFrame(loop);
-        velX *= 0.92;
-        velY *= 0.92;
+        velX *= DRAG_INERTIA;
+        velY *= DRAG_INERTIA;
         cubeGroup.rotation.y += velX;
         cubeGroup.rotation.x += velY;
 
-        // Interpolation douce de l'opacité auto-rotation (0→1 idle, 1→0 interaction)
+        // Interpolation douce auto-rotation sur deux axes
         // .claude 09/06/2026
-        autoOpacity += (autoRotating ? 1 : 0) * 0.02 - autoOpacity * 0.02;
-        cubeGroup.rotation.y += AUTO_SPEED * autoOpacity;
+        autoOpacity += (autoRotating ? 1 : 0) * AUTO_FADE - autoOpacity * AUTO_FADE;
+        cubeGroup.rotation.y += AUTO_SPEED_Y * autoOpacity;
+        cubeGroup.rotation.x += (AUTO_SPEED_Y * AUTO_SPEED_X) * autoOpacity;
 
         renderer.render(scene, camera);
       };

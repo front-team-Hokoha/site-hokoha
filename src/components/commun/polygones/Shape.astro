@@ -84,6 +84,9 @@ const resolvedImage = imageUrl ? (images[imageUrl] as any) : undefined;
 
 
 <style lang="scss">
+
+	@use "../../../styles/oka-design-system/0-abstracts/breakpoints/breakpoints" as *;
+
 	.polygone-container {
 		position: relative;
 		z-index: 90;
@@ -127,18 +130,21 @@ const resolvedImage = imageUrl ? (images[imageUrl] as any) : undefined;
 		}
 	}
 
-  .polygon-shape {
+  	.polygon-shape {
 		position: relative;
+		
 		width: 100%;
 		height: 100%;
+		padding: 1rem;
+		
 		display: flex;
-		justify-content: center;
+		justify-content: flex-end;
 		align-items: center;
+		align-items: end;
+		
 		background-color: rgba(255, 255, 255, 0);
 		overflow: hidden;
-
-		font-size: 13px;
-		text-transform: uppercase;
+		
 
 		// Modifier pour changer la disposition des éléments
 		.polygon-shape.-pos-bottom {
@@ -160,6 +166,22 @@ const resolvedImage = imageUrl ? (images[imageUrl] as any) : undefined;
 		}
 		
 	}
+
+	.polygon-text {
+		font-weight: 600;
+		font-size: 12px;
+
+		text-align: right;
+		text-transform: uppercase;
+
+		@include breakpoint(md) {
+			font-size: 13px;
+		}
+		@include breakpoint(xl) {
+			font-size: 14px;
+		}
+	}
+
 
 	.-web {
 		background-color: var(--sok-color-primary-darker);
@@ -188,7 +210,7 @@ const resolvedImage = imageUrl ? (images[imageUrl] as any) : undefined;
 
 	.-default {
 		// background-color: rgba(88, 125, 223, 0.06);
-		background-color: #fff;
+		background-color: none; //#fff;
 		color: var(--sok-color-fg-strong);
 	}
 

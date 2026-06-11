@@ -1,7 +1,5 @@
 ---
-
-
-
+// Documentation : R:\E-PRODUCTION\01-DEVELOPPEMENT\44-Hokoha-Site Web\c-CONCEPTION\composants\animations\anim-appear-up.md
 ---
 
 <style>
@@ -22,14 +20,14 @@
   
     document.addEventListener("astro:page-load", () => {
         
-        const elements = document.querySelectorAll('[data-appearup]');
-        let previousTop = null;
+        const elements = document.querySelectorAll<HTMLElement>('[data-appearup]');
+        let previousTop: number | null = null;
         let delayIncrement = 0;
-    
+
         elements.forEach((element) => {
 
             const rect = element.getBoundingClientRect();
-        
+
             // Vérifie si l'élément est sur la même ligne que le précédent
             if (previousTop !== null && rect.top === previousTop) {
                 delayIncrement += 0.2; // Ajoute un délai de 0.2s pour chaque élément sur la même ligne
