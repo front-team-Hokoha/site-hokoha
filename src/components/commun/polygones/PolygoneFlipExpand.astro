@@ -147,6 +147,7 @@ const MdContent = detailMd as any;
 
       overlay = document.createElement('div');
       overlay.id = 'jsExpandOverlay';
+      overlay.setAttribute('class', 'oka-lightMode');
       overlay.setAttribute('role', 'dialog');
       overlay.setAttribute('aria-modal', 'true');
       overlay.setAttribute('aria-hidden', 'true');
@@ -356,7 +357,7 @@ const MdContent = detailMd as any;
 </script>
 
 
-<style lang="scss" is:global>
+<!-- <style lang="scss" is:global>
   .-flip {
     perspective: 800px;
     aspect-ratio: var(--polygone-aspect-ratio);
@@ -375,7 +376,7 @@ const MdContent = detailMd as any;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
   }
-</style>
+</style> -->
 
 
 
@@ -387,7 +388,6 @@ const MdContent = detailMd as any;
     pointer-events: auto; // Nécessaire pour que les polygones soient cliquables même si leur parent (.hex-grid) a pointer-events:none
   
     &:hover {
-     
       z-index: 1;
       transform: translate(0px, -8px) !important;
       transition: transform 0.13s ease;
@@ -413,6 +413,7 @@ const MdContent = detailMd as any;
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     pointer-events: none;
+    border-radius : 1rem;
   }
 
   #jsExpandOverlay {
@@ -422,6 +423,8 @@ const MdContent = detailMd as any;
     overflow: hidden;
     display: flex;
     flex-direction: column;
+
+        border-radius : 0.5rem;
 
     &[aria-hidden="true"] {
       pointer-events: none;

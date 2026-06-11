@@ -20,12 +20,13 @@ import digitalArrow from "../../../assets/images/digital-arrow.svg";
       <div class="col col-1"></div>
       <div class="col col-10">
           <div class="oka-spacer -xl" aria-hidden="true"></div>
-          <Revealtext>     
+        
             <div class="oka-data -xs">
               <Typper text="NOS OFFRES DE SERVICES." />
-            </div>     
-            <h2 class="oka-h -xl -secondary">Nous intervenons sur le développement de vos produits, vos services, vos process.</h2>
-          </Revealtext>
+            </div>   
+
+            <h2 class="oka-h -xl -secondary" data-reveal-text data-delay="0.3">Nous intervenons sur le développement de vos produits, vos services, vos process.</h2>
+     
           <div class="oka-spacer -xl" aria-hidden="true" ></div>
       </div>
     </div>
@@ -67,7 +68,7 @@ import digitalArrow from "../../../assets/images/digital-arrow.svg";
           data-offre="web"
           data-offset-lg="top 30%"
         >
-          <h3 class="oka-h -lg">Solutions Web</h3>
+          <h3 class="oka-h -lg" data-typper>Solutions Web</h3>
         </div>
       </div>
 
@@ -102,7 +103,7 @@ import digitalArrow from "../../../assets/images/digital-arrow.svg";
           data-offre="metier"
           data-offset-lg="top 30%"
         >
-          <h3 class="oka-h -lg">Logiciels Métiers</h3>
+          <h3 class="oka-h -lg" data-typper>Logiciels Métiers</h3>
         </div>
       </div>
 
@@ -138,7 +139,7 @@ import digitalArrow from "../../../assets/images/digital-arrow.svg";
           data-offre="app"
           data-offset-lg="top 30%"
         >
-          <h3 class="oka-h -lg">Applications mobiles</h3>
+          <h3 class="oka-h -lg" data-typper>Applications mobiles</h3>
         </div>
       </div>
 
@@ -172,7 +173,7 @@ import digitalArrow from "../../../assets/images/digital-arrow.svg";
           data-offre="ia"
           data-offset-lg="top 30%"
         >
-          <h3 class="oka-h -lg">Intelligence Artificielle</h3>
+          <h3 class="oka-h -lg" data-typper>Intelligence Artificielle</h3>
         </div>
       </div>
 
@@ -271,10 +272,10 @@ import digitalArrow from "../../../assets/images/digital-arrow.svg";
 
         const st = ScrollTrigger.create({
           trigger: offre,
-          start: `top+=${index * OFFRE_SCROLL_STEP}px 60%`,
-          end: `bottom+=${index * OFFRE_SCROLL_STEP + OFFRE_SCROLL_STEP}px 60%`,
+          start: `top+=${index * OFFRE_SCROLL_STEP}px 40%`,
+          end: `bottom+=${index * OFFRE_SCROLL_STEP + OFFRE_SCROLL_STEP}px 40%`,
           invalidateOnRefresh: true,
-          //markers: true,
+          markers: true,
 
           // entrée dans la zone
           onEnter: () => {

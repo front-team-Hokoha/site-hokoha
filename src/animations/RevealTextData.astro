@@ -1,0 +1,100 @@
+---
+// Documentation : R:\E-PRODUCTION\01-DEVELOPPEMENT\44-Hokoha-Site Web\c-CONCEPTION\composants\animations\anim-reveal-text-data.md
+// Pattern data-attribut pour RevealText — aucun wrapper requis
+// Ajouter data-reveal-text sur n'importe quel élément existant
+// Attributs optionnels : data-delay, data-offset-sm, data-offset-lg
+// .claude 10/06/2026
+---
+
+<style>
+    /* Cache les éléments avant l'animation pour éviter le flash */
+    :global([data-reveal-text]) {
+        visibility: hidden;
+    }
+</style>
+
+<script>
+    import { gsap } from "gsap";
+    import { SplitText } from "gsap/SplitText";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+    import { getStartPosition } from "./animationConfig.js";
+
+    // .claude 10/06/2026
+    gsap.registerPlugin(SplitText, ScrollTrigger);
+
+    document.addEventListener("astro:page-load", () => {
+
+        const elements = document.querySelectorAll<HTMLElement>("[data-reveal-text]");
+
+        if (!elements.length) return;
+
+        elements.forEach((el) => {
+
+            // Fixer la hauteur pour éviter les flashs de layout au reveal
+            (el as HTMLElement).style.height = (el as HTMLElement).offsetHeight + "px";
+
+            ScrollTrigger.create({
+                trigger: el,
+                start: getStartPosition(el),
+                once: true,
+                onEnter: () => {
+
+                    (el as HTMLElement).style.visibility = "visible";
+
+                    const delayVal = parseFloat((el as HTMLElement).dataset.delay ?? "0");
+
+                    // Fallback si balises inline présentes (span/strong/em) — SplitText casse le DOM
+                    const hasInline = el.querySelector("span, strong, em");
+                    if (hasInline) {
+                        const targets = el.querySelectorAll(":scope > *");
+                        if (targets.length) {
+                            return gsap.from(targets, {
+                                y: 20,
+                                autoAlpha: 0,
+                                stagger: 0.12,
+                                duration: 0.7,
+                                ease: "power2.out",
+                                delay: delayVal,
+                            });
+                        } else {
+                            return gsap.from(el, {
+                                y: 20,
+                                autoAlpha: 0,
+                                duration: 0.7,
+                                ease: "power2.out",
+                                delay: delayVal,
+                            });
+                        }
+                    }
+
+                    // SplitText ligne par ligne
+                    SplitText.create(el, {
+                        type: "lines",
+                        autoSplit: true,
+                        mask: "lines",
+                        onSplit: (self) => {
+
+                            // Padding descendantes (p, q, g, y, j...) sans décaler le layout
+                            self.lines.forEach((line) => {
+                                const wrapper = line.parentElement;
+                                if (wrapper) {
+                                    wrapper.style.paddingBottom = "0.25em";
+                                    wrapper.style.marginBottom = "-0.25em";
+                                }
+                            });
+
+                            return gsap.from(self.lines, {
+                                y: ((self.lines[0] as HTMLElement)?.offsetHeight ?? 48) * 1.25,
+                                autoAlpha: 0,
+                                stagger: 0.15,
+                                duration: 0.75,
+                                ease: "power2.out",
+                                delay: delayVal,
+                            });
+                        },
+                    });
+                },
+            });
+        });
+    });
+</script>

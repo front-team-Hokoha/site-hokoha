@@ -1,0 +1,106 @@
+---
+// Documentation : R:\E-PRODUCTION\01-DEVELOPPEMENT\44-Hokoha-Site Web\c-CONCEPTION\composants\animations\anim-typper-data.md
+// Pattern data-attribut pour Typper — aucun wrapper requis
+// Ajouter data-typper sur n'importe quel élément existant
+// Attributs optionnels : data-tipper-id, data-tipper-manual, data-offset-sm, data-offset-lg
+// .claude 10/06/2026
+---
+
+<style lang="scss" is:global>
+    /* Cache les éléments avant l'animation */
+    [data-typper] {
+        visibility: hidden;
+        font-kerning: none;
+        position: relative;
+    }
+
+    [data-typper] .word {
+        white-space: nowrap;
+    }
+
+    [data-typper] .char {
+        position: relative;
+        opacity: 0;
+        --opa: 0;
+
+        &::after {
+            content: '';
+            width: 3px;
+            top: -0.5rem;
+            left: 0;
+            position: absolute;
+            opacity: var(--opa);
+            background: var(--oka-color-app-fg-secondary);
+            height: 1rem;
+        }
+    }
+</style>
+
+<script>
+    import { gsap } from 'gsap';
+    import { SplitText } from 'gsap/SplitText';
+    import { ScrollTrigger } from 'gsap/ScrollTrigger';
+    import { getStartPosition } from '../animationConfig.js';
+
+    // .claude 10/06/2026
+    gsap.registerPlugin(SplitText, ScrollTrigger);
+
+    function animateTypper(el: HTMLElement) {
+        if (el.dataset.typperPlayed) return;
+        el.dataset.typperPlayed = '1';
+        el.style.visibility = 'visible';
+
+        SplitText.create(el, {
+            type: 'words,chars',
+            wordsClass: 'word',
+            charsClass: 'char',
+            onSplit(self) {
+                self.chars.forEach((char, i) => {
+                    gsap.fromTo(
+                        char,
+                        { opacity: 0 },
+                        {
+                            opacity: 1,
+                            duration: 0.1,
+                            delay: i * 0.075,
+                            ease: 'none',
+                            onStart() {
+                                gsap.set(char, { '--opa': 1 });
+                            },
+                            onComplete() {
+                                gsap.to(char, { '--opa': 0, duration: 0.1 });
+                            },
+                        }
+                    );
+                });
+            },
+        });
+    }
+
+    document.addEventListener('astro:page-load', () => {
+        const elements = document.querySelectorAll<HTMLElement>('[data-typper]');
+        if (!elements.length) return;
+
+        // Déclenchement au scroll (ignoré si data-tipper-manual="true")
+        elements.forEach((el) => {
+            if (el.dataset.tipperManual === 'true') return;
+            ScrollTrigger.create({
+                trigger: el,
+                start: getStartPosition(el),
+                once: true,
+                onEnter: () => animateTypper(el),
+            });
+        });
+
+        // Déclenchement programmatique via : document.dispatchEvent(new CustomEvent('tipper:play', { detail: { id: 'mon-id' } }))
+        // Sans detail.id → anime tous les éléments [data-typper] de la page
+        document.addEventListener('tipper:play', (e: Event) => {
+            const id = (e as CustomEvent).detail?.id;
+            elements.forEach((el) => {
+                if (!id || el.dataset.tipperId === id) {
+                    animateTypper(el);
+                }
+            });
+        });
+    });
+</script>

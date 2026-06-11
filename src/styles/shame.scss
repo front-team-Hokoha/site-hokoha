@@ -83,7 +83,7 @@
 :root {
     // Sert à calculer la taille d'une ou plusieurs colonne par rapport au viewport
     // 1 col = calc((100dvw / 16) * 1)
-    --col-size: calc(100dvw / 16);
+    --col-size: calc(90vw / 16);
   }
 
 // ShowGrid - 8pt grid vertical dans un container

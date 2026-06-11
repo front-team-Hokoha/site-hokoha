@@ -1,5 +1,4 @@
 ---
-import Typper from "../../animations/tipper/Typper.astro";
 
 interface Props {
   text: string;
@@ -10,9 +9,7 @@ interface Props {
 const { text, id, manual } = Astro.props;
 ---
 
-<div class="oka-data -xs">
-  <Typper {text} {id} {manual} />
-</div>
+<div class="oka-data -xs" data-typper>{text}</div>
 
 <style>
   /* Styles spécifiques au composant SectionTag */
