@@ -1,12 +1,13 @@
 ---
 import Projet from "./Projet.astro"
-import PolygoneStatic from "../../../components/commun/polygones/PolygoneStatic.astro";
+import PolygoneFlip from "../../../components/commun/polygones/PolygoneFlip.astro";
 
 // Interfaces pour sécuriser le typage TypeScript
 interface ProjetFrontmatter {
   title?: string;
   subtitle?: string;
   polyColor?: string;
+  description?: string;
 }
 
 interface MarkdownInstance {
@@ -25,39 +26,97 @@ const listeProjets = markdownFiles.map((file) => {
     slug,
     title: file.frontmatter.title ?? "PROJECT_NAME",
     subtitle: file.frontmatter.subtitle ?? "00",
-    color: file.frontmatter.polyColor ?? "-web" // Couleur par défaut si non renseignée dans le .md
+    polyColor: file.frontmatter.polyColor ?? "-web", // Couleur par défaut si non renseignée dans le .md
+    description: file.frontmatter.description ?? "Aucune description disponible."
   };
 });
 
 const baseUrl = import.meta.env.BASE_URL;
 ---
 
-<div class="flex-grid">
+<div class="flex-grid page-projets">
+
+   <div class="col col-1"></div>
+   <div class="col col-4 sok-sidebar">
+
+      <div class="oka-spacer -xl"></div>
+            
+      <div class="sok-description oka-text -md">
+         Découvrez une sélection de nos projets les plus marquants, illustrant notre expertise et notre engagement envers l'excellence.
+      </div>
+   </div>
+
    <div class="col col-1"></div>
 
    <div class="col col-10">
-      <div class="oka-grid240">   
+      <div class="oka-grid-projets">   
          
          {listeProjets.map((projet) => (
-            <Projet linkRedirection={`${baseUrl}realisations/${projet.slug}`}>
-               <PolygoneStatic color={projet.color} modifier="-isBackground"/>
-      
-               <h2 class="oka-h -secondary -xl">#{projet.subtitle}</h2>
-               <h3 class="oka-h -sm">{projet.title}</h3>
-            </Projet>
-         ))}
-
+            <div class="projet-item">
+               <Projet linkRedirection={`${baseUrl}realisations/${projet.slug}`}>
+                  
+                  <PolygoneFlip 
+                     mode="hover"
+                     frontText={`#${projet.subtitle} ${projet.title}`}
+                     backText={projet.description}
+                     color={projet.polyColor}
+                  />
+               </Projet>
+            </div>
+            ))}            
       </div>
    </div>
 </div>
 
-<style lang="scss">
-   .oka-grid240 {
-      position: relative;
-      column-gap: 1rem;
+<script>
+   import { gsap } from "gsap";
+
+   window.addEventListener("DOMContentLoaded", () => {
+      const tl = gsap.timeline();
+
+      // Tout se passe en moins d'une demi-seconde pour une sensation d'instantanéité
+      tl.fromTo(".sok-description",
+         { opacity: 0, x: -10 },
+         { opacity: 1, x: 0, duration: 3, ease: "power2.out", stagger: 0.05 },
+         "-=0.3"
+      );
+   });
+</script>
+
+<style lang="scss">   
+   .sok-description {
+      color: var(--oka-color-fg);
+   }
+   
+   .page-projets {
+      min-height: 100vh;
    }
 
-   * {
+   .sok-sidebar {
+      position: sticky;
+      top: 2rem;
+      height: fit-content;
+
+      .sok-title {
+         color: var(--oka-color-fg);
+      }
+   }
+
+   // Grille principale
+   .oka-grid-projets {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 2rem 2px; 
+      margin-top: 2rem;
+   }
+
+   .projet-item {
+      width: calc(var(--col-size) * 2);
+      // z-index: 999;
+   }
+
+   .oka-h {
       color : #fff;
    }
 </style>

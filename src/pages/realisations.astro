@@ -24,7 +24,7 @@ const { descContent = "lorem ipsum" } = Astro.props;
 ---
 
   <Layout title="Page Réalisations" description={descContent}>
-    <div class="oka-appWrap -fluid oka-lightMode oka-surface">
+    <div class="oka-appWrap -full oka-lightMode zzoka-surface">
       <!-- ===== Hero Section ===== -->
       <section class="flex-grid">
         <div class="flex-grid">
@@ -32,9 +32,13 @@ const { descContent = "lorem ipsum" } = Astro.props;
           <div class="col col-8">
             <div class="oka-spacer -xl"></div>
   
+            <div class="oka-spacer  -md" aria-hidden="true"></div>
+            
             <RevealText>
               <titreHero.Content/>
             </RevealText>
+
+            <div class="oka-spacer  -md" aria-hidden="true"></div>
   
             <div class="sok-paragraph">
               <paragrapheHero.Content/>
@@ -57,7 +61,7 @@ const { descContent = "lorem ipsum" } = Astro.props;
     <Diversite />
           
     <!-- ===== Avantages ===== -->
-    <div class="oka-appWrap -fluid oka-lightMode oka-surface">
+    <div class="oka-appWrap -fluid oka-lightMode zzoka-surface">
     
       <section class="flex-grid sok-avantages">
         <div class="oka-spacer -xl" aria-hidden="true"></div>
