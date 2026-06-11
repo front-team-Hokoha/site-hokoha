@@ -54,7 +54,7 @@ import * as paragrapheSavoirFaire from "../../../contenus/accueil/savoir-faires/
       </section>
     </div>
     
-    <div class="oka-appWrap -fluid -secondWrap">  
+    <div class="oka-appWrap -full -secondWrap">  
       <section class="sok-savoirfaire__cards">
         <div class="sok-card-container">
           <CardSavoirFaire />
@@ -86,10 +86,10 @@ import * as paragrapheSavoirFaire from "../../../contenus/accueil/savoir-faires/
     
     &__wrapper {
       //background-color: var(--oka-color-layer-floor-0);
-      border-bottom: 1px solid var(--oka-color-bd-minimal);
+      //border-bottom: 1px solid var(--oka-color-bd-minimal);
 
       @include breakpoint(md) {
-        min-height: 30dvh;
+        min-height: 20dvh;
         //align-items: top;
       }
     }
@@ -105,6 +105,12 @@ import * as paragrapheSavoirFaire from "../../../contenus/accueil/savoir-faires/
       }
     }
   }
+
+  .-secondWrap{
+     border-top: 1px solid var(--oka-color-bd-minimal);
+  }
+
+
 
   // Container des cartes
   .sok-card-container {
