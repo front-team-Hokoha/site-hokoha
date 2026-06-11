@@ -75,12 +75,20 @@ const { projectData } = Astro.props as { projectData: ProjetFrontmatter };
           <div class="oka-spacer -lg" aria-hidden="true"></div>
 
           <div class="sok-projet__header-row">
+            
             <div class="sok-projet__header-sidebar">
+
+              <button class="oka-bt  -sm -outlined" onclick="history.back()">
+                <div class="oka-bt__ico"><i class="fa fa-arrow-left"></i></div>
+                <div class="oka-spinner"></div>
+              </button>
+
               <RevealText>
                 <div class="oka-data -xs">
                   <Typper text="NOS RÉALISATIONS."/>
                 </div>
               </RevealText>
+
             </div>
 
             <div class="sok-projet__header-content">
