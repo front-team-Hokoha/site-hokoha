@@ -15,19 +15,20 @@ interface MarkdownInstance {
   frontmatter: ProjetFrontmatter;
 }
 
-// Récupération dynamique de tous les fichiers .md du dossier projets
-const files = import.meta.glob("../../../contenus/projets/*.md", { eager: true });
-const markdownFiles = Object.values(files) as MarkdownInstance[];
+// Récupération dynamique de tous les fichiers textes.md situés dans les sous-dossiers de projets
+const files = import.meta.glob("../../../contenus/projets/*/textes.md", { eager: true });
 
-// Préparation des données pour la boucle HTML
-const listeProjets = markdownFiles.map((file) => {
-  const slug = file.file.split("/").pop()?.replace(".md", "");
+// Préparation des données pour la boucle HTML en utilisant Object.entries
+const listeProjets = Object.entries(files).map(([path, file]: [string, any]) => {
+  // On récupère le nom du dossier parent (ex: "hugo")
+  const slug = path.split("/").at(-2); 
+
   return {
     slug,
-    title: file.frontmatter.title ?? "PROJECT_NAME",
-    subtitle: file.frontmatter.subtitle ?? "00",
-    polyColor: file.frontmatter.polyColor ?? "-web", // Couleur par défaut si non renseignée dans le .md
-    description: file.frontmatter.description ?? "Aucune description disponible."
+    title: file.frontmatter?.title ?? "PROJECT_NAME",
+    subtitle: file.frontmatter?.subtitle ?? "00",
+    polyColor: file.frontmatter?.polyColor ?? "-web", // Couleur par défaut
+    description: file.frontmatter?.description ?? "Aucune description disponible."
   };
 });
 
