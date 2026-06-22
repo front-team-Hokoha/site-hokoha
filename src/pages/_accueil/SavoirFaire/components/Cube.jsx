@@ -396,10 +396,26 @@ export default function RubiksCube() {
       };
       loop();
 
+      // ===== RESIZE RESPONSIVE =====
+      // CUBIE_SIZE = unités Three.js (pas pixels) — cube reste proportionnel au canvas
+      // ResizeObserver met à jour renderer + camera quand le conteneur change de taille
+      // .claude 11/06/2026
+      const onResize = () => {
+        const w = mountEl.clientWidth;
+        const h = mountEl.clientHeight;
+        if (!w || !h) return;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      };
+      const resizeObserver = new ResizeObserver(onResize);
+      resizeObserver.observe(mountEl);
+
       // ===== CLEANUP =====
       cleanup = () => {
         cancelAnimationFrame(raf);
         clearTimeout(idleTimer);
+        resizeObserver.disconnect();
         resetRef.current = null;
         renderer.domElement.removeEventListener("mousedown", onDown);
         renderer.domElement.removeEventListener("mousemove", onMove);

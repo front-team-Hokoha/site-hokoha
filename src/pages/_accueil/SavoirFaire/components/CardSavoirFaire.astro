@@ -70,7 +70,7 @@ const savoirFaires = Object.values(
 
             <div class="texts-wrapper">
               <div class="sok-card__content" >
-                <h3 class="oka-h -poster"
+                <h3 class="oka-h -poster" data-reveal="up"
                   set:html={savoirFaire.frontmatter.title}
                 />
                 <div class="oka-spacer  -md" aria-hidden="true"></div>
@@ -169,10 +169,14 @@ const savoirFaires = Object.values(
     top: 0%;
     left: 0%;
     //transform: translateX(-50%);
-    width: 500px;
-    height: 500px;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1/1;
+
     z-index: 10;
     pointer-events: auto;
+
+    border:1px solid red;
   }
 
 
