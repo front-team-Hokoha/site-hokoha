@@ -8,7 +8,7 @@ type: "Logiciel métier"
 secteur: "Littéraire"
 prestations: "UI/UX, développement"
 annee: "2026"
-imageHero: "/src/assets/images/technologie/Javascript.png"
+imageHero: "/src/assets/images/realisations/Hugo/hugo_accueil.png"
 technologies:
   - src: "/src/assets/images/technologie/Symfony.png"
     alt: "Framework Symfony"

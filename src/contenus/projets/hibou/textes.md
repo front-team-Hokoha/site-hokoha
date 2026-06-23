@@ -10,7 +10,8 @@ prestations: "UI/UX, développement"
 annee: "2026"
 
 # Médias principaux (si pas de vidéo on prend la photo)
-videoHero: "/src/assets/videos/realisations/Hibou/Hibou.mp4"
+# videoHero: "/src/assets/videos/realisations/Hibou/Hibou.mp4"
+videoHero: "https://vimeo.com/1104495681"
 imageHero: "/src/assets/images/technologie/Javascript.png"
 ---
 
