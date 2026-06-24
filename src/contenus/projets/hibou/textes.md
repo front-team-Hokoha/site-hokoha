@@ -8,7 +8,16 @@ type: "Logiciel métier"
 secteur: "Littéraire"
 prestations: "UI/UX, développement"
 annee: "2026"
-
+technologies:
+  - src: "/src/assets/images/technologie/Symfony.png"
+    alt: "Framework Symfony"
+  - src: "/src/assets/images/technologie/html.png"
+    alt: "Technologie HTML"
+  - src: "/src/assets/images/technologie/CSS.png"
+    alt: "Technologie CSS"
+  - src: "/src/assets/images/technologie/Javascript.png"
+    alt: "Technologie JavaScript"
+    
 # Médias principaux (si pas de vidéo on prend la photo)
 videoHero: "/src/assets/videos/realisations/Hibou/Hibou.mp4"
 imageHero: "/src/assets/images/technologie/Javascript.png"
