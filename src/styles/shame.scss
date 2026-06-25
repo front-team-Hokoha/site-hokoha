@@ -80,21 +80,26 @@
 
 
 
-:root {
+html {
+    // permet le calcul de la taille d'une colonne par rapport au viewport sans être affecté par la scrollbar.
+    scrollbar-gutter: stable;
+}
+
+#root {
     // Sert à calculer la taille d'une ou plusieurs colonne par rapport au viewport
     // 1 col = calc((100dvw / 16) * 1)
-    --col-size: calc(90vw / 16);
-  }
+    --col-size: calc(100dvw / 16);
+}
 
 // ShowGrid - 8pt grid vertical dans un container
 
-.showGrid {
+.showGrid  #root{
     position:relative; /* requis pour showGrid */
 
 }
 
 
-.showGrid:after  /* Div spécifique dans Docs */
+.showGrid #root:after  /* Div spécifique dans Docs */
 {
     content   : '';
     position  : absolute;

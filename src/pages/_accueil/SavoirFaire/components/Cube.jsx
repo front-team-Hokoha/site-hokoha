@@ -13,7 +13,7 @@ const GAP        = 0.3;   // espacement entre cubies
 const STEP       = CUBIE_SIZE + GAP; // calculé — ne pas modifier
 
 // --- Couleurs faces (schéma occidental standard) -----------------------------
-const COLORS = {
+const COLORS_old = {
 right:  0xF4A261, // pêche
 left:   0x90BE6D, // herbe
 top:    0xFFFFFF, // blanc
@@ -23,7 +23,7 @@ back:   0xA8DADC, // azur doux
 
   inner:  0x1a1a1a, // faces internes (invisibles côté extérieur)
 };
-const COLORS_old = {
+const COLORS = {
   right:  0xC41E3A, // droite  → rouge
   left:   0xFF6000, // gauche  → orange
   top:    0xFFFFFF, // dessus  → blanc
@@ -33,6 +33,31 @@ const COLORS_old = {
   inner:  0x1a1a1a, // faces internes (invisibles côté extérieur)
 };
 
+
+// --- Arêtes ------------------------------------------------------------------
+const SHOW_INNER_EDGES = false; // false = arêtes des faces internes invisibles
+const EDGE_OPACITY     = 0.8;   // opacité des arêtes colorées
+// HIDE_SHARED_EDGES true => masque les arêtes communes à deux faces colorées
+// (celles qui changeaient de couleur/scintillaient pendant les rotations)
+const HIDE_SHARED_EDGES = true;
+// Atténuation par profondeur : les arêtes/faces loin de la caméra se fondent
+// vers FOG_COLOR (plus sombres). DEPTH_FADE false = désactivé.
+// FOG_NEAR = distance où le fondu commence, FOG_FAR = distance où il est total.
+const DEPTH_FADE = true;
+const FOG_COLOR  = 0x000000; // couleur cible du fondu (sombre = arêtes arrière plus ternes)
+const FOG_NEAR   = 14;
+const FOG_FAR    = 32;
+// .claude 22/06/2026
+
+// --- Remplissage des faces (occlusion des arêtes arrière) --------------------
+// OCCLUDE_FACES true  => faces opaques qui masquent les arêtes en arrière-plan
+//               false => faces invisibles (wireframe transparent, toutes arêtes visibles)
+// FACE_USE_COLORS true => chaque face remplie de sa couleur (cube plein), false => couleur unie FACE_FILL_COLOR
+// .claude 22/06/2026
+const OCCLUDE_FACES    = true;
+const FACE_USE_COLORS  = true;
+const FACE_FILL_COLOR  = 0x0e0e0e; // couleur de remplissage si FACE_USE_COLORS = false
+const FACE_FILL_OPACITY = 0.3;       // <1 = faces semi-transparentes
 
 // --- Caméra ------------------------------------------------------------------
 const CAM_FOV      = 40;               // angle de champ en degrés — petit = moins de déformation
@@ -50,22 +75,28 @@ const SUN_POS               = [8, 12, 6]; // position [x, y, z] de la lumière d
 
 // --- Animation d'entrée (assemblage) ----------------------------------------
 const ENTRY_SCATTER_RANGE   = 80;   // amplitude de la dispersion initiale des cubies
-const ENTRY_MOVE_DURATION   = 1.4;  // durée du déplacement vers position finale (secondes)
+const ENTRY_MOVE_DURATION   = 2.4;  // durée du déplacement vers position finale (secondes)
 const ENTRY_SCALE_DURATION  = 0.7;  // durée de l'apparition en scale
 const ENTRY_STAGGER         = 0.008; // délai entre chaque cubie (secondes)
 
 // --- Rotation des couches ----------------------------------------------------
 const ROTATE_DURATION_USER     = 0.35; // durée rotation déclenchée par l'utilisateur (secondes)
-const ROTATE_DURATION_SCRAMBLE = 0.12; // durée rotation pendant le scramble/reset (secondes)
+const ROTATE_DURATION_SCRAMBLE = 0.22; // durée rotation pendant le scramble/reset (secondes)
 
 // --- Scramble ----------------------------------------------------------------
-const SCRAMBLE_MOVES = 8; // nombre de mouvements aléatoires au démarrage
+const SCRAMBLE_MOVES = 5; // nombre de mouvements aléatoires au démarrage
 
 // --- Auto-rotation (idle) ----------------------------------------------------
-const IDLE_DELAY    = 2000;   // ms d'inactivité avant déclenchement de l'auto-rotation
+const IDLE_DELAY    = 500;   // ms d'inactivité avant déclenchement de l'auto-rotation
 const AUTO_SPEED_Y  = 0.0003; // vitesse rotation axe Y (rad/frame)
 const AUTO_SPEED_X  = 0.4;    // ratio vitesse X par rapport à Y (0 = pas de X, 1 = même vitesse)
 const AUTO_FADE     = 0.02;   // vitesse du fondu entrée/sortie de l'auto-rotation (par frame)
+
+// --- Reset externe -----------------------------------------------------------
+// Nom de l'événement window qui déclenche le reset du cube.
+// Déclencher ailleurs avec : window.dispatchEvent(new Event("cube:reset"))
+// .claude 22/06/2026
+const RESET_EVENT = "cube:reset";
 
 // --- Interaction drag --------------------------------------------------------
 const DRAG_SENSITIVITY  = 0.005; // sensibilité du drag pour rotation du cube entier
@@ -93,6 +124,9 @@ export default function RubiksCube() {
 
       // ===== SCENE =====
       const scene = new THREE.Scene();
+      // Brouillard de profondeur : atténue arêtes/faces éloignées vers FOG_COLOR
+      // .claude 22/06/2026
+      if (DEPTH_FADE) scene.fog = new THREE.Fog(FOG_COLOR, FOG_NEAR, FOG_FAR);
       const camera = new THREE.PerspectiveCamera(
         CAM_FOV,
         mountEl.clientWidth / mountEl.clientHeight,
@@ -124,7 +158,22 @@ export default function RubiksCube() {
       // Chaque cubie stocke sa position logique lp:{x,y,z} dans {-1,0,1}³
       // .claude 09/06/2026
       const cubies = [];
-      const mkMat = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.4, metalness: 0.05 });
+      // Matériau de face. c = couleur de la face (COLORS.*).
+      // OCCLUDE_FACES false => face invisible (opacity 0), toutes les arêtes visibles.
+      // OCCLUDE_FACES true  => face remplie qui écrit la profondeur et masque les arêtes arrière.
+      //   FACE_USE_COLORS choisit entre couleur de face et FACE_FILL_COLOR unie.
+      // .claude 22/06/2026
+      const mkMat = (c) => {
+        if (!OCCLUDE_FACES) {
+          return new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+        }
+        const fill = FACE_USE_COLORS ? c : FACE_FILL_COLOR;
+        return new THREE.MeshBasicMaterial({
+          color: fill,
+          transparent: FACE_FILL_OPACITY < 1,
+          opacity: FACE_FILL_OPACITY,
+        });
+      };
 
       for (let x = -1; x <= 1; x++) {
         for (let y = -1; y <= 1; y++) {
@@ -141,11 +190,57 @@ export default function RubiksCube() {
 
             mesh.position.set(x * STEP, y * STEP, z * STEP);
 
-            const edgesMesh = new THREE.LineSegments(
-              new THREE.EdgesGeometry(geo),
-              new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.4 })
-            );
-            mesh.add(edgesMesh);
+            // Arêtes colorées : on trace les 12 arêtes du cubie UNE seule fois
+            // (et non 4 par face) pour éviter le double-tracé en deux couleurs qui
+            // scintillait pendant les rotations. Chaque arête borde 2 faces :
+            //  - 2 faces colorées (outer) => arête "commune à deux couleurs"
+            //    masquée si HIDE_SHARED_EDGES, sinon couleur de la 1ʳᵉ face
+            //  - 1 face colorée            => couleur de cette face
+            //  - 0 face colorée            => arête interne (COLORS.inner)
+            // .claude 22/06/2026
+            const h = CUBIE_SIZE / 2;
+            // outer[face] = true si cette face est extérieure pour ce cubie
+            const outer = {
+              right:  x ===  1, left:   x === -1,
+              top:    y ===  1, bottom: y === -1,
+              front:  z ===  1, back:   z === -1,
+            };
+            // Les 12 arêtes : 2 faces adjacentes (a,b) + segment [p1,p2]
+            const edges = [
+              { a: "top",    b: "front",  p1: [-h, h, h], p2: [ h, h, h] },
+              { a: "top",    b: "back",   p1: [-h, h,-h], p2: [ h, h,-h] },
+              { a: "bottom", b: "front",  p1: [-h,-h, h], p2: [ h,-h, h] },
+              { a: "bottom", b: "back",   p1: [-h,-h,-h], p2: [ h,-h,-h] },
+              { a: "right",  b: "front",  p1: [ h,-h, h], p2: [ h, h, h] },
+              { a: "right",  b: "back",   p1: [ h,-h,-h], p2: [ h, h,-h] },
+              { a: "left",   b: "front",  p1: [-h,-h, h], p2: [-h, h, h] },
+              { a: "left",   b: "back",   p1: [-h,-h,-h], p2: [-h, h,-h] },
+              { a: "right",  b: "top",    p1: [ h, h,-h], p2: [ h, h, h] },
+              { a: "right",  b: "bottom", p1: [ h,-h,-h], p2: [ h,-h, h] },
+              { a: "left",   b: "top",    p1: [-h, h,-h], p2: [-h, h, h] },
+              { a: "left",   b: "bottom", p1: [-h,-h,-h], p2: [-h,-h, h] },
+            ];
+            edges.forEach(({ a, b, p1, p2 }) => {
+              const outerCount = (outer[a] ? 1 : 0) + (outer[b] ? 1 : 0);
+              // Arête commune à deux faces colorées
+              if (outerCount === 2) {
+                if (HIDE_SHARED_EDGES) return;
+              }
+              // Arête purement interne
+              if (outerCount === 0 && !SHOW_INNER_EDGES) return;
+              const color = outerCount === 0
+                ? COLORS.inner
+                : COLORS[outer[a] ? a : b]; // 1ʳᵉ face colorée trouvée
+              const g = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(...p1),
+                new THREE.Vector3(...p2),
+              ]);
+              const line = new THREE.Line(
+                g,
+                new THREE.LineBasicMaterial({ color, transparent: true, opacity: EDGE_OPACITY })
+              );
+              mesh.add(line);
+            });
 
             cubeGroup.add(mesh);
             mesh.userData.lp = { x, y, z };
@@ -270,6 +365,10 @@ export default function RubiksCube() {
 
       // Exposer handleReset au JSX via ref
       resetRef.current = handleReset;
+
+      // Reset déclenché par un événement window externe
+      // .claude 22/06/2026
+      window.addEventListener(RESET_EVENT, handleReset);
 
       // ===== INTERACTION =====
       const raycaster = new THREE.Raycaster();
@@ -417,6 +516,7 @@ export default function RubiksCube() {
         clearTimeout(idleTimer);
         resizeObserver.disconnect();
         resetRef.current = null;
+        window.removeEventListener(RESET_EVENT, handleReset);
         renderer.domElement.removeEventListener("mousedown", onDown);
         renderer.domElement.removeEventListener("mousemove", onMove);
         renderer.domElement.removeEventListener("mouseup",   onUp);
@@ -432,30 +532,7 @@ export default function RubiksCube() {
   return (
     <div style={{ width: "100%", height: "100%", position: "relative" }}>
       <div ref={mountRef} style={{ width: "100%", height: "100%" }} />
-      {/* Bouton reset vers état résolu — .claude 09/06/2026 */}
-      <button
-        onClick={() => resetRef.current?.()}
-        style={{
-          position: "absolute",
-          bottom: "16px",
-          left: "50%",
-          transform: "translateX(-50%)",
-          padding: "8px 20px",
-          background: "rgba(255,255,255,0.1)",
-          color: "#fff",
-          border: "1px solid rgba(255,255,255,0.3)",
-          borderRadius: "4px",
-          cursor: "pointer",
-          fontSize: "13px",
-          letterSpacing: "0.05em",
-          backdropFilter: "blur(4px)",
-          transition: "background 0.2s",
-        }}
-        onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.2)"}
-        onMouseLeave={e => e.currentTarget.style.background = "rgba(255,255,255,0.1)"}
-      >
-        Reset
-      </button>
+      {/* Reset déclenché via window.dispatchEvent(new Event("cube:reset")) — .claude 22/06/2026 */}
     </div>
   );
 }

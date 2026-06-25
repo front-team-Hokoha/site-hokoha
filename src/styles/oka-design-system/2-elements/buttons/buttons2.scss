@@ -1,0 +1,750 @@
+
+@use 'sass:map';
+
+/** BOUTONS OKA — variante "3 vars génériques"
+
+Même rendu fonctionnel que buttons.scss, mais SORTIE CSS différente.
+
+Principe :
+- buttons.scss      → pose ~17 vars distinctes (--bt-background-color, -hover, -active…)
+                      une seule fois, puis chaque état pointe vers la bonne var.
+- buttons2.scss     → 3 vars génériques (--bt-bg / --bt-fg / --bt-bd) REDÉFINIES
+                      dans chaque état, puis 3 props appliquées à chaque fois.
+
+Sortie produite :
+    .oka-bt {
+        --bt-bg: …; --bt-fg: …; --bt-bd: …;
+        background-color: var(--bt-bg);
+        color:            var(--bt-fg);
+        border-color:     var(--bt-bd);
+    }
+    .oka-bt:hover {
+        --bt-bg: …; --bt-fg: …; --bt-bd: …;
+        background-color: var(--bt-bg);
+        …
+    }
+
+Avantage : override projet ultra-simple → .sok-xxx { --bt-bg: … }
+Maintenance : toutes les couleurs vivent dans la map $bt-variants ci-dessous,
+              organisée PAR ÉTAT (default / hover / active / disabled,
+              + déclinaisons outlined-* et ghost-*).
+// .claude 24/06/2026
+*/
+
+//
+//  ressources
+//  https://medium.com/the-school-of-do/ui-cheat-sheets-buttons-7856ff90f544
+//
+// styles communs aux : <a> <button> <label>
+// Dépendances
+@use "../../1-bases/animations/animations" as *;
+@use "../../1-bases/ripple/ripple" as *;
+@use "../../2-elements/typography-system/cta-text/cta-text" as *;
+@use "../../2-elements/spinners/spinners" as *;
+@use "../../1-bases/shadows/shadows" as *;
+
+// pour calcul division
+@use "sass:math";
+
+
+
+// ===========================================================
+// hauteur
+$oka-bt-min-width: 6rem;
+
+// ===========================================================
+// Sizes
+$height-button--sm: 2rem;
+$height-button--md: 2.5rem;
+$height-button--lg: 3rem;
+
+// ===========================================================
+// Icones
+$bt-ico-width: 2rem;
+$bt-ico-height: auto;
+
+// ===========================================================
+// Libellé
+$padding-left-libelle-button: 1.5rem;
+$padding-right-libelle-button: 1.5rem;
+
+// ===========================================================
+// Border
+$border-style-button: solid;
+$border-width-button: var(--oka-borderwidth-bt, 2px);
+
+
+
+@mixin bt--skeleton {
+    box-shadow: none !important;
+    background: var(--color--skeleton);
+    * {
+        background: var(--color--skeleton);
+        color: var(--color--skeleton);
+        border-color: var(--color--skeleton);
+    }
+}
+
+// MODIFIER MODEL
+@mixin btModel( $model:'button') {
+    @if $model=='button' {
+        //
+        // Protège des transformations flex du parent
+        flex-grow: 0;
+        flex-shrink: 0;
+        //
+        //display: flex; // !! ne pas utiliser inline ou inlineFlex -> Cause défaut d'alignement vertical
+        display: inline-flex; // !! annule declaration précédente (prblm : le bouton s'étend sur toute la largeur dans les containeur flex)
+        justify-content: center; // cas bt icone svg
+        align-items: center; // cas bt icone font
+        vertical-align: middle; // !!! alignement vertical de plusieurs item
+        box-sizing: border-box;
+        //
+        // Reset padding du user agent
+        padding: 0;
+    }
+}
+
+
+// ===========================================================================
+// MAP DES COULEURS — organisée PAR VARIANTE puis PAR ÉTAT
+// ---------------------------------------------------------------------------
+// Pour chaque variante (primary, secondary, error…) on liste 12 états :
+//   solid    : 'default', 'hover', 'active', 'disabled'
+//   outlined : 'outlined', 'outlined-hover', 'outlined-active', 'outlined-disabled'
+//   ghost    : 'ghost', 'ghost-hover', 'ghost-active', 'ghost-disabled'
+//
+// Chaque état = 3 clés seulement : bg (fond) / fg (texte) / bd (bordure).
+// Note ghost : pas de bordure → bd = transparent. Fond transparent au repos,
+//              teinte "minimal" au survol (mêmes tokens que outlined).
+// Pour modifier une couleur d'un état : éditer ICI, nulle part ailleurs.
+// .claude 24/06/2026
+// ===========================================================================
+$bt-variants: (
+
+  // ========================================================= PRIMARY
+  'primary': (
+    'default':            ('bg': var(--oka-color-bg-primary, var(--oka-color-action-bg-primary-default)),
+                           'fg': var(--oka-color-fg-on_surface, var(--oka-color-action-fg-primary-on-solid)),
+                           'bd': var(--oka-color-bd-primary, var(--oka-color-action-border-primary-default))),
+    'hover':              ('bg': var(--oka-color-bg-primary-hover, var(--oka-color-action-bg-primary-hover)),
+                           'fg': var(--oka-color-fg-on_surface, var(--oka-color-action-fg-primary-on-solid)),
+                           'bd': var(--oka-color-bd-primary-hover, var(--oka-color-action-border-primary-hover))),
+    'active':             ('bg': var(--oka-color-bg-primary-active, var(--oka-color-action-bg-primary-press)),
+                           'fg': var(--oka-color-fg-on_surface, var(--oka-color-action-fg-primary-on-solid)),
+                           'bd': var(--oka-color-bd-primary-active, var(--oka-color-action-border-primary-press))),
+    'disabled':           ('bg': var(--oka-color-bg-disabled, var(--oka-color-action-bg-primary-disabled)),
+                           'fg': var(--oka-color-fg-disabled, var(--oka-color-action-fg-primary-disabled)),
+                           'bd': var(--oka-color-bd-disabled, var(--oka-color-action-border-primary-disabled))),
+
+    'outlined':           ('bg': transparent,
+                           'fg': var(--oka-color-fg-primary, var(--oka-color-action-fg-primary-default)),
+                           'bd': var(--oka-color-bd-primary, var(--oka-color-action-border-primary-default))),
+    'outlined-hover':     ('bg': var(--oka-color-bg-primary-minimal, var(--oka-color-action-bg-primary-hover-alpha, red)),
+                           'fg': var(--oka-color-fg-primary-hover, var(--oka-color-action-fg-primary-hover)),
+                           'bd': var(--oka-color-bd-primary-hover, var(--oka-color-action-border-primary-hover))),
+    'outlined-active':    ('bg': var(--oka-color-bg-primary-minimal, var(--oka-color-action-bg-primary-hover-alpha, green)),
+                           'fg': var(--oka-color-fg-primary-active, var(--oka-color-action-fg-primary-press)),
+                           'bd': var(--oka-color-bd-primary-active, var(--oka-color-action-border-primary-press))),
+    'outlined-disabled':  ('bg': transparent,
+                           'fg': var(--oka-color-fg-disabled, var(--oka-color-action-fg-primary-disabled)),
+                           'bd': var(--oka-color-bd-disabled, var(--oka-color-action-border-primary-disabled))),
+
+    'ghost':              ('bg': var(--oka-color-bg-primary-minimal, var(--oka-color-action-bg-primary-hover-alpha, red)),
+                           'fg': var(--oka-color-fg-primary, var(--oka-color-action-fg-primary-default)),
+                           'bd': transparent),
+    'ghost-hover':        ('bg': var(--oka-color-bg-primary-minimal, var(--oka-color-action-bg-primary-hover-alpha, red)),
+                           'fg': var(--oka-color-fg-primary-hover, var(--oka-color-action-fg-primary-hover)),
+                           'bd': transparent),
+    'ghost-active':       ('bg': var(--oka-color-bg-primary-minimal, var(--oka-color-action-bg-primary-hover-alpha, green)),
+                           'fg': var(--oka-color-fg-primary-active, var(--oka-color-action-fg-primary-press)),
+                           'bd': transparent),
+    'ghost-disabled':     ('bg': transparent,
+                           'fg': var(--oka-color-fg-disabled, var(--oka-color-action-fg-primary-disabled)),
+                           'bd': transparent),
+  ),
+
+  // ========================================================= SECONDARY
+  'secondary': (
+    'default':            ('bg': var(--oka-color-bg-secondary, var(--oka-color-action-bg-secondary-default)),
+                           'fg': var(--oka-color-fg-on_surface, var(--oka-color-action-fg-secondary-on-solid)),
+                           'bd': var(--oka-color-bd-secondary, var(--oka-color-action-border-secondary-default))),
+    'hover':              ('bg': var(--oka-color-bg-secondary-hover, var(--oka-color-action-bg-secondary-hover)),
+                           'fg': var(--oka-color-fg-on_surface, var(--oka-color-action-fg-secondary-on-solid)),
+                           'bd': var(--oka-color-bd-secondary-hover, var(--oka-color-action-border-secondary-hover))),
+    'active':             ('bg': var(--oka-color-bg-secondary-active, var(--oka-color-action-bg-secondary-press)),
+                           'fg': var(--oka-color-fg-on_surface, var(--oka-color-action-fg-secondary-on-solid)),
+                           'bd': var(--oka-color-bd-secondary-active, var(--oka-color-action-border-secondary-press))),
+    'disabled':           ('bg': var(--oka-color-bg-disabled, var(--oka-color-action-bg-primary-disabled)),
+                           'fg': var(--oka-color-fg-disabled, var(--oka-color-action-fg-secondary-disabled)),
+                           'bd': var(--oka-color-bd-disabled, var(--oka-color-action-border-secondary-disabled))),
+
+    'outlined':           ('bg': transparent,
+                           'fg': var(--oka-color-fg-secondary, var(--oka-color-action-fg-secondary-default)),
+                           'bd': var(--oka-color-bd-secondary, var(--oka-color-action-border-secondary-default))),
+    'outlined-hover':     ('bg': var(--oka-color-bg-secondary-minimal, var(--oka-color-action-bg-secondary-hover-alpha, red)),
+                           'fg': var(--oka-color-fg-secondary-hover, var(--oka-color-action-fg-secondary-hover)),
+                           'bd': var(--oka-color-bd-secondary-hover, var(--oka-color-action-border-secondary-hover))),
+    'outlined-active':    ('bg': var(--oka-color-bg-secondary-minimal, var(--oka-color-action-bg-secondary-hover-alpha, green)),
+                           'fg': var(--oka-color-fg-secondary-active, var(--oka-color-action-fg-secondary-press)),
+                           'bd': var(--oka-color-bd-secondary-active, var(--oka-color-action-border-secondary-press))),
+    'outlined-disabled':  ('bg': transparent,
+                           'fg': var(--oka-color-fg-disabled, var(--oka-color-action-fg-secondary-disabled)),
+                           'bd': var(--oka-color-bd-disabled, var(--oka-color-action-border-secondary-disabled))),
+
+    'ghost':              ('bg': transparent,
+                           'fg': var(--oka-color-fg-secondary, var(--oka-color-action-fg-secondary-default)),
+                           'bd': transparent),
+    'ghost-hover':        ('bg': var(--oka-color-bg-secondary-minimal, var(--oka-color-action-bg-secondary-hover-alpha, red)),
+                           'fg': var(--oka-color-fg-secondary-hover, var(--oka-color-action-fg-secondary-hover)),
+                           'bd': transparent),
+    'ghost-active':       ('bg': var(--oka-color-bg-secondary-minimal, var(--oka-color-action-bg-secondary-hover-alpha, green)),
+                           'fg': var(--oka-color-fg-secondary-active, var(--oka-color-action-fg-secondary-press)),
+                           'bd': transparent),
+    'ghost-disabled':     ('bg': transparent,
+                           'fg': var(--oka-color-fg-disabled, var(--oka-color-action-fg-secondary-disabled)),
+                           'bd': transparent),
+  ),
+
+  // ========================================================= ERROR
+  'error': (
+    'default':            ('bg': var(--oka-color-bg-negative, var(--oka-color-feedback-error-base)),
+                           'fg': var(--oka-color-fg-on_surface, var(--oka-color-white)),
+                           'bd': var(--oka-color-bd-negative, var(--oka-color-feedback-error-base))),
+    'hover':              ('bg': var(--oka-color-bg-negative-hover, var(--oka-color-feedback-error-dark)),
+                           'fg': var(--oka-color-fg-on_surface, var(--oka-color-white)),
+                           'bd': var(--oka-color-bd-negative-hover, var(--oka-color-feedback-error-dark))),
+    'active':             ('bg': var(--oka-color-bg-negative-active, var(--oka-color-feedback-error-light)),
+                           'fg': var(--oka-color-fg-on_surface, var(--oka-color-white)),
+                           'bd': var(--oka-color-bd-negative-active, var(--oka-color-feedback-error-light))),
+    'disabled':           ('bg': var(--oka-color-bg-disabled, var(--oka-color-action-bg-primary-disabled)),
+                           'fg': var(--oka-color-fg-disabled, var(--oka-color-action-fg-primary-disabled)),
+                           'bd': var(--oka-color-bd-disabled, var(--oka-color-action-border-primary-disabled))),
+
+    'outlined':           ('bg': transparent,
+                           'fg': var(--oka-color-fg-negative, var(--oka-color-feedback-error-dark)),
+                           'bd': var(--oka-color-bd-negative, var(--oka-color-feedback-error-base))),
+    'outlined-hover':     ('bg': var(--oka-color-bg-negative-minimal, rgba(0,0,0,0.1)),
+                           'fg': var(--oka-color-fg-negative-hover, var(--oka-color-feedback-error-dark)),
+                           'bd': var(--oka-color-bd-negative-hover, var(--oka-color-feedback-error-dark))),
+    'outlined-active':    ('bg': var(--oka-color-bg-negative-minimal, rgba(0,0,0,0.1)),
+                           'fg': var(--oka-color-fg-negative-active, var(--oka-color-feedback-error-light)),
+                           'bd': var(--oka-color-bd-negative-active, var(--oka-color-feedback-error-light))),
+    'outlined-disabled':  ('bg': transparent,
+                           'fg': var(--oka-color-fg-disabled, var(--oka-color-action-fg-primary-disabled)),
+                           'bd': var(--oka-color-bd-disabled, var(--oka-color-action-border-primary-disabled))),
+
+    'ghost':              ('bg': transparent,
+                           'fg': var(--oka-color-fg-negative, var(--oka-color-feedback-error-dark)),
+                           'bd': transparent),
+    'ghost-hover':        ('bg': var(--oka-color-bg-negative-minimal, rgba(0,0,0,0.1)),
+                           'fg': var(--oka-color-fg-negative-hover, var(--oka-color-feedback-error-dark)),
+                           'bd': transparent),
+    'ghost-active':       ('bg': var(--oka-color-bg-negative-minimal, rgba(0,0,0,0.1)),
+                           'fg': var(--oka-color-fg-negative-active, var(--oka-color-feedback-error-light)),
+                           'bd': transparent),
+    'ghost-disabled':     ('bg': transparent,
+                           'fg': var(--oka-color-fg-disabled, var(--oka-color-action-fg-primary-disabled)),
+                           'bd': transparent),
+  ),
+
+  // ========================================================= SUCCESS
+  'success': (
+    'default':            ('bg': var(--oka-color-bg-positive, var(--oka-color-feedback-success-base)),
+                           'fg': var(--oka-color-fg-on_surface, var(--oka-color-white)),
+                           'bd': var(--oka-color-bd-positive, var(--oka-color-feedback-success-base))),
+    'hover':              ('bg': var(--oka-color-bg-positive-hover, var(--oka-color-feedback-success-dark)),
+                           'fg': var(--oka-color-fg-on_surface, var(--oka-color-white)),
+                           'bd': var(--oka-color-bd-positive-hover, var(--oka-color-feedback-success-dark))),
+    'active':             ('bg': var(--oka-color-bg-positive-active, var(--oka-color-feedback-success-light)),
+                           'fg': var(--oka-color-fg-on_surface, var(--oka-color-white)),
+                           'bd': var(--oka-color-bd-positive-active, var(--oka-color-feedback-success-light))),
+    'disabled':           ('bg': var(--oka-color-bg-disabled, var(--oka-color-action-bg-primary-disabled)),
+                           'fg': var(--oka-color-fg-disabled, var(--oka-color-action-fg-primary-disabled)),
+                           'bd': var(--oka-color-bd-disabled, var(--oka-color-action-border-primary-disabled))),
+
+    'outlined':           ('bg': transparent,
+                           'fg': var(--oka-color-fg-positive, var(--oka-color-feedback-success-dark)),
+                           'bd': var(--oka-color-bd-positive, var(--oka-color-feedback-success-base))),
+    'outlined-hover':     ('bg': var(--oka-color-bg-positive-minimal, rgba(0,0,0,0.1)),
+                           'fg': var(--oka-color-fg-positive-hover, var(--oka-color-feedback-success-dark)),
+                           'bd': var(--oka-color-bd-positive-hover, var(--oka-color-feedback-success-dark))),
+    'outlined-active':    ('bg': var(--oka-color-bg-positive-minimal, rgba(0,0,0,0.1)),
+                           'fg': var(--oka-color-fg-positive-active, var(--oka-color-feedback-success-light)),
+                           'bd': var(--oka-color-bd-positive-active, var(--oka-color-feedback-success-light))),
+    'outlined-disabled':  ('bg': transparent,
+                           'fg': var(--oka-color-fg-disabled, var(--oka-color-action-fg-primary-disabled)),
+                           'bd': var(--oka-color-bd-disabled, var(--oka-color-action-border-primary-disabled))),
+
+    'ghost':              ('bg': transparent,
+                           'fg': var(--oka-color-fg-positive, var(--oka-color-feedback-success-dark)),
+                           'bd': transparent),
+    'ghost-hover':        ('bg': var(--oka-color-bg-positive-minimal, rgba(0,0,0,0.1)),
+                           'fg': var(--oka-color-fg-positive-hover, var(--oka-color-feedback-success-dark)),
+                           'bd': transparent),
+    'ghost-active':       ('bg': var(--oka-color-bg-positive-minimal, rgba(0,0,0,0.1)),
+                           'fg': var(--oka-color-fg-positive-active, var(--oka-color-feedback-success-light)),
+                           'bd': transparent),
+    'ghost-disabled':     ('bg': transparent,
+                           'fg': var(--oka-color-fg-disabled, var(--oka-color-action-fg-primary-disabled)),
+                           'bd': transparent),
+  ),
+
+  // ========================================================= WARNING
+  'warning': (
+    'default':            ('bg': var(--oka-color-bg-warning, var(--oka-color-feedback-warning-base)),
+                           'fg': var(--oka-color-fg-on_surface, var(--oka-color-white)),
+                           'bd': var(--oka-color-bd-warning, var(--oka-color-feedback-warning-base))),
+    'hover':              ('bg': var(--oka-color-bg-warning-hover, var(--oka-color-feedback-warning-dark)),
+                           'fg': var(--oka-color-fg-on_surface, var(--oka-color-white)),
+                           'bd': var(--oka-color-bd-warning-hover, var(--oka-color-feedback-warning-dark))),
+    'active':             ('bg': var(--oka-color-bg-warning-active, var(--oka-color-feedback-warning-light)),
+                           'fg': var(--oka-color-fg-on_surface, var(--oka-color-white)),
+                           'bd': var(--oka-color-bd-warning-active, var(--oka-color-feedback-warning-light))),
+    'disabled':           ('bg': var(--oka-color-bg-disabled, var(--oka-color-action-bg-primary-disabled)),
+                           'fg': var(--oka-color-fg-disabled, var(--oka-color-action-fg-primary-disabled)),
+                           'bd': var(--oka-color-bd-disabled, var(--oka-color-action-border-primary-disabled))),
+
+    'outlined':           ('bg': transparent,
+                           'fg': var(--oka-color-fg-warning, var(--oka-color-feedback-warning-dark)),
+                           'bd': var(--oka-color-bd-warning, var(--oka-color-feedback-warning-base))),
+    'outlined-hover':     ('bg': var(--oka-color-bg-warning-minimal, rgba(0,0,0,0.1)),
+                           'fg': var(--oka-color-fg-warning-hover, var(--oka-color-feedback-warning-dark)),
+                           'bd': var(--oka-color-bd-warning-hover, var(--oka-color-feedback-warning-dark))),
+    'outlined-active':    ('bg': var(--oka-color-bg-warning-minimal, rgba(0,0,0,0.1)),
+                           'fg': var(--oka-color-fg-warning-active, var(--oka-color-feedback-warning-light)),
+                           'bd': var(--oka-color-bd-warning-active, var(--oka-color-feedback-warning-light))),
+    'outlined-disabled':  ('bg': transparent,
+                           'fg': var(--oka-color-fg-disabled, var(--oka-color-action-fg-primary-disabled)),
+                           'bd': var(--oka-color-bd-disabled, var(--oka-color-action-border-primary-disabled))),
+
+    'ghost':              ('bg': transparent,
+                           'fg': var(--oka-color-fg-warning, var(--oka-color-feedback-warning-dark)),
+                           'bd': transparent),
+    'ghost-hover':        ('bg': var(--oka-color-bg-warning-minimal, rgba(0,0,0,0.1)),
+                           'fg': var(--oka-color-fg-warning-hover, var(--oka-color-feedback-warning-dark)),
+                           'bd': transparent),
+    'ghost-active':       ('bg': var(--oka-color-bg-warning-minimal, rgba(0,0,0,0.1)),
+                           'fg': var(--oka-color-fg-warning-active, var(--oka-color-feedback-warning-light)),
+                           'bd': transparent),
+    'ghost-disabled':     ('bg': transparent,
+                           'fg': var(--oka-color-fg-disabled, var(--oka-color-action-fg-primary-disabled)),
+                           'bd': transparent),
+  ),
+
+  // ========================================================= INFO
+  'info': (
+    'default':            ('bg': var(--oka-color-bg-info, var(--oka-color-feedback-info-base)),
+                           'fg': var(--oka-color-fg-on_surface, var(--oka-color-white)),
+                           'bd': var(--oka-color-bd-info, var(--oka-color-feedback-info-base))),
+    'hover':              ('bg': var(--oka-color-bg-info-hover, var(--oka-color-feedback-info-dark)),
+                           'fg': var(--oka-color-fg-on_surface, var(--oka-color-white)),
+                           'bd': var(--oka-color-bd-info-hover, var(--oka-color-feedback-info-dark))),
+    'active':             ('bg': var(--oka-color-bg-info-active, var(--oka-color-feedback-info-light)),
+                           'fg': var(--oka-color-fg-on_surface, var(--oka-color-white)),
+                           'bd': var(--oka-color-bd-info-active, var(--oka-color-feedback-info-light))),
+    'disabled':           ('bg': var(--oka-color-bg-disabled, var(--oka-color-action-bg-primary-disabled)),
+                           'fg': var(--oka-color-fg-disabled, var(--oka-color-action-fg-primary-disabled)),
+                           'bd': var(--oka-color-bd-disabled, var(--oka-color-action-border-primary-disabled))),
+
+    'outlined':           ('bg': transparent,
+                           'fg': var(--oka-color-fg-info, var(--oka-color-feedback-info-dark)),
+                           'bd': var(--oka-color-bd-info, var(--oka-color-feedback-info-base))),
+    'outlined-hover':     ('bg': var(--oka-color-bg-info-minimal, rgba(0,0,0,0.1)),
+                           'fg': var(--oka-color-fg-info-hover, var(--oka-color-feedback-info-dark)),
+                           'bd': var(--oka-color-bd-info-hover, var(--oka-color-feedback-info-dark))),
+    'outlined-active':    ('bg': var(--oka-color-bg-info-minimal, rgba(0,0,0,0.1)),
+                           'fg': var(--oka-color-fg-info-active, var(--oka-color-feedback-info-light)),
+                           'bd': var(--oka-color-bd-info-active, var(--oka-color-feedback-info-light))),
+    'outlined-disabled':  ('bg': transparent,
+                           'fg': var(--oka-color-fg-disabled, var(--oka-color-action-fg-primary-disabled)),
+                           'bd': var(--oka-color-bd-disabled, var(--oka-color-action-border-primary-disabled))),
+
+    'ghost':              ('bg': transparent,
+                           'fg': var(--oka-color-fg-info, var(--oka-color-feedback-info-dark)),
+                           'bd': transparent),
+    'ghost-hover':        ('bg': var(--oka-color-bg-info-minimal, rgba(0,0,0,0.1)),
+                           'fg': var(--oka-color-fg-info-hover, var(--oka-color-feedback-info-dark)),
+                           'bd': transparent),
+    'ghost-active':       ('bg': var(--oka-color-bg-info-minimal, rgba(0,0,0,0.1)),
+                           'fg': var(--oka-color-fg-info-active, var(--oka-color-feedback-info-light)),
+                           'bd': transparent),
+    'ghost-disabled':     ('bg': transparent,
+                           'fg': var(--oka-color-fg-disabled, var(--oka-color-action-fg-primary-disabled)),
+                           'bd': transparent),
+  ),
+
+);
+
+
+// ===========================================================================
+// CŒUR DU PATTERN — pose les vars d'1 état (SANS application)
+// ---------------------------------------------------------------------------
+// Reçoit une map d'état (3 clés : bg/fg/bd) et ne fait QUE (re)définir les
+// 3 vars génériques. L'application (background-color/color/border-color) est
+// déclarée UNE SEULE FOIS sur .oka-bt (mixin bt). Comme une custom property
+// se re-résout dans la cascade, changer --bt-bg sur :hover suffit à mettre à
+// jour background-color → aucune répétition des 3 propriétés par état.
+// .claude 24/06/2026
+// ===========================================================================
+@mixin bt-vars($state) {
+    --bt-bg: #{map.get($state, 'bg')};
+    --bt-fg: #{map.get($state, 'fg')};
+    --bt-bd: #{map.get($state, 'bd')};
+}
+
+
+// ===========================================================================
+// MODIFIER LEVEL — déroule tous les états d'une variante
+// ---------------------------------------------------------------------------
+// Pour chaque pseudo-état on rappelle bt-apply() avec la bonne sous-map.
+// Chaque bloc CSS généré redéfinit donc --bt-bg/fg/bd → pattern demandé.
+// .claude 24/06/2026
+// ===========================================================================
+@mixin btLevel($variant: 'primary') {
+
+    $v: map.get($bt-variants, $variant);
+
+    // --- SOLID -------------------------------------------------------------
+    // repos
+    @include bt-vars(map.get($v, 'default'));
+
+    // survol
+    &:hover,
+    &.-hover {
+        @include bt-vars(map.get($v, 'hover'));
+    }
+
+    // clic + focus
+    &:active,
+    &.-active,
+    &:focus,
+    &.-focus {
+        @include bt-vars(map.get($v, 'active'));
+    }
+
+    // désactivé
+    &:disabled,
+    &.-disabled {
+        @extend .u-cta-disabled; // 3.1.1 : externalisation de 'disabled' (définie dans cta-text/utils)
+        @include bt-vars(map.get($v, 'disabled'));
+    }
+
+    // --- OUTLINED ----------------------------------------------------------
+    &.-outlined {
+        // repos (fond transparent géré dans la map)
+        @include bt-vars(map.get($v, 'outlined'));
+
+        &:hover,
+        &.-hover {
+            @include bt-vars(map.get($v, 'outlined-hover'));
+        }
+
+        &:active,
+        &.-active,
+        &:focus,
+        &.-focus {
+            @include bt-vars(map.get($v, 'outlined-active'));
+        }
+
+        &:disabled,
+        &.oka-bt--disabled,
+        &.-disabled {
+            // --bt-bg vaut déjà transparent (map outlined-disabled)
+            @extend .u-cta-disabled;
+            @include bt-vars(map.get($v, 'outlined-disabled'));
+        }
+    }
+
+    // --- GHOST -------------------------------------------------------------
+    // identique à outlined côté couleurs, mais SANS bordure (bd = transparent).
+    &.-ghost {
+        @include bt-vars(map.get($v, 'ghost'));
+
+        &:hover,
+        &.-hover {
+            @include bt-vars(map.get($v, 'ghost-hover'));
+        }
+
+        &:active,
+        &.-active,
+        &:focus,
+        &.-focus {
+            @include bt-vars(map.get($v, 'ghost-active'));
+        }
+
+        &:disabled,
+        &.oka-bt--disabled,
+        &.-disabled {
+            // --bt-bg vaut déjà transparent (map ghost-disabled)
+            @extend .u-cta-disabled;
+            @include bt-vars(map.get($v, 'ghost-disabled'));
+        }
+    }
+}
+
+
+// MODIFIERS : TYPES
+// defini Présence et taille des : Background / filet / shadow
+@mixin btType( $type:'solid') {
+    @if $type=='solid' {
+        border-width: 0px;
+    }
+    @if $type=='outlined' {
+        border-style: $border-style-button;
+        border-width: $border-width-button;
+        // background-color géré par les variables CSS (--bt-bg)
+    }
+    @if $type=='ghost' {
+        border: none;
+        // background géré par les variables CSS (--bt-bg)
+    }
+}
+
+
+// MODIFIER SIZE
+@mixin btSize( $size:'medium') {
+    @if $size=='small' {
+        height: $height-button--sm;
+        min-width: $height-button--sm;
+
+        &.-rounded {
+            border-radius: $height-button--sm;
+        }
+    }
+    @if $size=='medium' {
+        height: $height-button--md;
+        min-width: $height-button--md;
+
+        &.-rounded {
+            border-radius: $height-button--md;
+        }
+    }
+    @if $size=='large' {
+        height: $height-button--lg;
+        min-width: $height-button--lg;
+
+        &.-rounded {
+            border-radius: $height-button--lg;
+        }
+    }
+}
+
+
+// MIXIN PRINCIPAL — structure + level primary par défaut
+@mixin bt {
+    position: relative;
+    z-index: 1; // 3.0.7 / Protège contre superposition avec une Grid (perte du pointer-event)
+    // MODIFIER MODEL
+    @include btModel;
+    //
+    border-radius: var(--oka-radius-button , var(--oka-borderradius-bt, 4.25rem)); // 5.0.0 design token 2
+    // MODIFIER LEVEL (primary par défaut) → pose les vars de chaque état
+    @include btLevel;
+    //
+    // APPLICATION UNIQUE des 3 vars génériques.
+    // Déclarée ici une seule fois : la cascade des custom props re-résout
+    // ces propriétés à chaque état (:hover, .-outlined…) sans les répéter.
+    // outline-color suit --bt-bd (visible seulement quand outline-style/width
+    // sont posés sur :focus, cf. plus bas).
+    background-color: var(--bt-bg);
+    color:            var(--bt-fg);
+    border-color:     var(--bt-bd);
+    outline-color:    var(--bt-bd);
+    // MODIFIER TYPE
+    @include btType;
+    // MODIFIER SIZE
+    @include btSize;
+    //
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    //
+    &:hover,
+    &.-hover {
+        transform: translate3d(0, -1px, 0)
+    }
+    //
+    &:focus,
+    &.-focus {
+        outline-style: solid;
+        outline-width: 2px;
+    }
+    //
+    &:active,
+    &.-active {
+        transform: translate3d(0, 1px, 0)
+    }
+    @extend %oka-ripple; // 4.0.3
+
+    // ............................
+    // LIBELLE
+    &__lbl {
+        min-width: $oka-bt-min-width;
+        //
+        padding-left: $padding-left-libelle-button;
+        padding-right: $padding-right-libelle-button;
+        //
+        @extend .oka-ctaText;
+        text-align: center;
+
+        // Ellipsis // 4.0.0
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+
+        //
+        // Supprime la correction de crop du texte (-> conflit avec flex du parent: align-items:center )
+        padding-top: 0;
+        padding-bottom: 0;
+        &:before,
+        &:after {
+            display: none;
+        }
+        //
+        &.-sm {
+            @include typo-buttons--sm;
+        }
+    }
+    // ............................
+    // ICONES
+    &__ico {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        //
+        width: $bt-ico-width;
+        height: $bt-ico-width;
+        text-align: center;
+    }
+}
+
+
+// Marges des icônes externalisées pour éviter la duplication
+%bt-icon-margins {
+    // Icône seule (pas de marges)
+    &:first-child:last-child {
+        margin-right: 0 !important;
+        margin-left: 0 !important;
+    }
+
+    // Icône à droite du texte
+    &:nth-last-child(2):not(:first-child),
+    &:last-child:not(:nth-child(2)):not(:first-child) {
+        margin-right: calc($padding-left-libelle-button / 1.25);
+        margin-left: calc(($padding-left-libelle-button / -5) * 2);
+    }
+
+    // Icône à gauche du texte
+    &:first-child:not(:nth-last-child(2)) {
+        margin-right: calc(($padding-left-libelle-button / -3) * 2);
+        margin-left: calc($padding-left-libelle-button / 3);
+    }
+}
+
+// Classes pour les états AJAX externalisées
+%bt-ajax-states {
+    opacity: 1;
+    pointer-events: none;
+
+    .oka-bt__ico,
+    .e-oka-bt__ico {
+        display: none;
+    }
+    .oka-spinner,
+    .e-oka-spinner {
+        display: flex;
+    }
+}
+
+%bt-ajax-progress {
+    cursor: progress;
+}
+
+
+// ===========================================================================
+// SÉLECTEUR PUBLIC
+// ===========================================================================
+.oka-bt {
+    transition: background ease 0.2s; // Effet smooth transformation / position / background / Colors
+    @include bt;
+
+    // Application des marges d'icônes
+    .oka-bt__ico,
+    .oka-spinner {
+        @extend %bt-icon-margins;
+
+        // Marges spéciales pour les spinners en état AJAX
+        .js-ajaxProgress &,
+        .js-ajaxInProgress & {
+            &:nth-last-child(2):not(:first-child),
+            &:last-child:not(:nth-child(2)):not(:first-child) {
+                margin-right: calc(($padding-left-libelle-button / 3) * 2);
+                margin-left: calc($padding-left-libelle-button / -3);
+            }
+        }
+    }
+
+    // =========================================
+    // MODIFIERS LEVEL
+    &.-primary {
+        @include btLevel('primary');
+    }
+    &.-secondary,
+    .-forceActionSecondary & {
+        @include btLevel('secondary');
+    }
+    &.-error {
+        @include btLevel('error');
+    }
+    &.-success {
+        @include btLevel('success');
+    }
+    &.-warning {
+        @include btLevel('warning');
+    }
+    &.-info {
+        @include btLevel('info');
+    }
+
+    // =========================================
+    // MODIFIERS ASPECTS
+    &--solid,
+    &.-solid {
+        @include btType($type: "solid");
+    }
+    &--outlined,
+    &.-outlined {
+        @include btType($type: "outlined");
+    }
+    &--ghost,
+    &.-ghost {
+        @include btType($type: "ghost");
+    }
+    // =========================================
+    // MODIFIERS SIZE
+    &--sm,
+    &.-sm {
+        @include btSize($size: "small");
+    }
+    &--lg,
+    &.-lg {
+        @include btSize($size: "large");
+    }
+    // =========================================
+    /* MICRO-INTERACTIONS - Optimisé avec placeholders */
+    &.js-ajaxSucces,
+    &.js-ajaxSuccess,
+    &.js-ajaxInProgress,
+    &.js-ajaxProgress,
+    &.js-submitSubmit,
+    &.js-ajaxError {
+        @extend %bt-ajax-states;
+    }
+    &.js-ajaxInProgress,
+    &.js-ajaxProgress,
+    &.js-submitSubmit {
+        @extend %bt-ajax-progress;
+    }
+}
