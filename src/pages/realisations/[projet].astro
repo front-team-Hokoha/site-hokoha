@@ -428,16 +428,17 @@ const TextContent = Object.entries(textFiles)
 
       gap: 4rem 0; 
       grid-template-columns: 
+        calc(var(--col-size) * 1) 
         calc(var(--col-size) * 4) 
         calc(var(--col-size) * 1) 
         calc(var(--col-size) * 8) 
         calc(var(--col-size) * 2);
 
       grid-template-areas: 
-        "gallery     .     text       ."
-        "gallery     .     text       ."
-        "gallery     .     text       ."
-        "gallery     .     technos    .";
+        ".    gallery     .     text       ."
+        ".    gallery     .     text       ."
+        ".    gallery     .     text       ."
+        ".    gallery     .     technos    .";
     }
   }
 
