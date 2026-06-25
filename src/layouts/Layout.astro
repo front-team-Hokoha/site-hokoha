@@ -10,9 +10,7 @@ import Header from "../components/commun/Header.astro";
 import Footer from "../components/commun/Footer.astro";
 
 // ===== Animations =====
-import Appearup from '../animations/AppearUp.astro';
-import Appeardown from '../animations/AppearDown.astro';
-import Appeargroup from '../animations/AppearGroup.astro';
+
 import FadeIn from '../animations/FadeIn.astro';
 import RevealTextData from '../animations/RevealTextData.astro';
 import TyypperData from '../animations/tipper/TyypperData.astro';
@@ -93,6 +91,8 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 			<Header />
 			
+
+
 			<main class="layout-app__main">
 				<!-- Contenu principal -->
 				<slot />
@@ -138,12 +138,16 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 <!-- <LocalScripts /> -->
 <Smoothscroll />
-<Appearup />
-<Appeardown />
-<Appeargroup />
+
 <FadeIn />
 <RevealTextData />
 <TyypperData />
+
+
+
+
+
+
 
 
 

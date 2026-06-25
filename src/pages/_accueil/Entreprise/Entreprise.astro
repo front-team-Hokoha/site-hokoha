@@ -5,7 +5,6 @@ import ImageSok from "../../../components/commun/ImageSok.astro";
 
 // ===== Composants d'animation =====
 import RevealText from "../../../animations/RevealText.astro";
-import RevealMask from "../../../animations/RevealMask.astro"; 
 
 // ===== Fichiers Markdown =====
 import * as titreEntreprise from "../../../contenus/accueil/entreprise/titre-entreprise.md"
@@ -82,9 +81,7 @@ const optimizedBg = await getImage({ src: imgEntreprise, format: 'webp', quality
 
               <div class="sok-mask-img"></div>
               
-              <!-- <RevealMask>
-                <PolygoneMask addClass="maskContainer" />
-              </RevealMask> -->
+
             </div> 
           </div>
         </div>

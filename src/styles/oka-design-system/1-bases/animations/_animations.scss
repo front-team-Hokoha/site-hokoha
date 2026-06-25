@@ -1,6 +1,8 @@
 /**
 Animations
 
+| 5.1.0 | 12/06/2026 | ajout animation reveal  |
+
 | 5.0.0 | 23/05/2025 | compatible design tokens 5 figma |
 | 4.0.0 | 20/04/2023 | Nomage du fichier  |
 |  3.1.1 | 21/10/2022 | Ouverture Fermeture (y) Effect |
@@ -92,4 +94,71 @@ Animations
     max-height:50000px;
     transform: scaleY(1);
     overflow: visible;
+}
+
+
+/* ------------------------------  */
+
+
+/* ANIMATIONS */
+
+:root{
+	/* 0. Animations : Vitesse des animation globale */
+	--animation-velocity : 0.35s;
+}
+
+/* 1. Animations : Fallback par défaut : pas d’animation */
+[data-reveal="up"],
+[data-reveal="up-group"] > * {
+  opacity: 1;
+  transform: none;
+}
+
+/* 2. Animations : On anime si l'utilisateur accepte les animations */
+@media (prefers-reduced-motion: no-preference) {
+	
+	/* Apparition vers le haut ---------------------------------------- */
+	[data-reveal="up"],
+	[data-reveal="up-group"] > * {
+
+		opacity: 0;
+		transform: translateY(60px) scale(0.6);
+		transition: opacity var(--animation-velocity) ease, transform var(--animation-velocity) ease;
+		
+		transition-delay: var(--reveal-delay, 0ms);
+	} 
+	/* Delay multiples */
+	[data-reveal="up-group"] > * {
+		transition-delay:calc( var(--reveal-delay, 0ms) + calc(var(--animation-velocity) / 2) * sibling-index());
+	}
+
+	/* Affichage par JS intersection Observer */
+	.isReveal[data-reveal="up"],
+	.isReveal[data-reveal="up-group"] > * {
+		opacity: 1;
+    	transform: none;
+	} 
+
+  /* Apparition opacité ---------------------------------------- */
+  [data-reveal="fadeIn"],
+	[data-reveal="fadeIn-group"] > * {
+
+		opacity: 0;
+		transform: scale(0.6);
+		transition: opacity var(--animation-velocity) ease, transform var(--animation-velocity) ease;
+		
+		transition-delay: var(--reveal-delay, 0ms);
+	} 
+	/* Delay multiples */
+	[data-reveal="fadeIn-group"] > * {
+		transition-delay:calc( var(--reveal-delay, 0ms) + calc(var(--animation-velocity) / 2) * sibling-index());
+	}
+
+	/* Affichage par JS intersection Observer */
+	.isReveal[data-reveal="fadeIn"],
+	.isReveal[data-reveal="fadeIn-group"] > * {
+		opacity: 1;
+    transform: none;
+	}
+
 }

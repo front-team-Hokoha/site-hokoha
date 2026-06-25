@@ -21,6 +21,9 @@ const savoirFaires = Object.values(
 
 ---
 
+
+
+
 {
   savoirFaires.map((savoirFaire) => (
     <article
@@ -70,7 +73,7 @@ const savoirFaires = Object.values(
 
             <div class="texts-wrapper">
               <div class="sok-card__content" >
-                <h3 class="oka-h -poster"
+                <h3 class="oka-h -poster" data-reveal="up"
                   set:html={savoirFaire.frontmatter.title}
                 />
                 <div class="oka-spacer  -md" aria-hidden="true"></div>
@@ -106,54 +109,54 @@ const savoirFaires = Object.values(
 
 
 <!-- Conclusion -->
- <article class="sok-card showGrid">
-      <div class="sok-card__container">
-        
-        <div class="card-content-container">
-          <div class="sok-card__content-wrapper">
+<article class="sok-card showGrid">
+  <div class="sok-card__container">
+    
+    <div class="card-content-container">
+      <div class="sok-card__content-wrapper">
 
-            <div class="bandeau-image conclusion-image-ctnr">
-              <Image
-                src={bandeau}
-                alt="Logotype : société Hokoha développement informatique"
-                width={990}
-                height={660}
-                format="webp"
-                quality={80}
-                loading="eager"
-                class="conclusion-image"
-                densities={[1, 2]}
-              />
+        <div class="bandeau-image conclusion-image-ctnr">
+          <Image
+            src={bandeau}
+            alt="Logotype : société Hokoha développement informatique"
+            width={990}
+            height={660}
+            format="webp"
+            quality={80}
+            loading="eager"
+            class="conclusion-image"
+            densities={[1, 2]}
+          />
 
+        </div>
+
+        <div class="texts-wrapper ">
+          <div class="sok-card__content">
+            <!-- <div class="oka-spacer  -xxl" aria-hidden="true"></div>
+            <div class="oka-spacer  -xxl" aria-hidden="true"></div>
+            <div class="oka-spacer  -xxl" aria-hidden="true"></div>	
+            <div class="oka-spacer  -xxl" aria-hidden="true"></div> -->
+            
+            <div class="cube-wrapper">
+              <Cube client:visible />
             </div>
+    
+            <h3 class="oka-h -xxl">“Notre seul but est de faire bien.”</h3>
+            <div class="oka-spacer  -md" aria-hidden="true"></div>
+            <p class="oka-text -md"><span onclick="window.dispatchEvent(new Event('cube:reset'))" style="cursor: pointer;">Ernő Rubik</span> - Inventeur du Rubik’s Cube</p>
+    
 
-            <div class="texts-wrapper ">
-              <div class="sok-card__content">
-               <!-- <div class="oka-spacer  -xxl" aria-hidden="true"></div>
-                <div class="oka-spacer  -xxl" aria-hidden="true"></div>
-                <div class="oka-spacer  -xxl" aria-hidden="true"></div>	
-                <div class="oka-spacer  -xxl" aria-hidden="true"></div> -->
-                
-                <div class="cube-wrapper">
-                  <Cube client:visible />
-                </div>
-       
-                <h3 class="oka-h -xxl">“Notre seul but est de faire bien.”</h3>
-                <div class="oka-spacer  -md" aria-hidden="true"></div>
-                <p class="oka-text -md">Ernő Rubik - Inventeur du Rubik’s Cube</p>
-       
-
-                <div class="oka-spacer -md" aria-hidden="true" />
-
-                
-              </div>
-            </div>
+            <div class="oka-spacer -md" aria-hidden="true" />
 
             
           </div>
         </div>
+
+        
       </div>
-    </article>
+    </div>
+  </div>
+</article>
 
 
 
@@ -169,11 +172,17 @@ const savoirFaires = Object.values(
     top: 0%;
     left: 0%;
     //transform: translateX(-50%);
-    width: 500px;
-    height: 500px;
+    width: 100%;
+    max-width: 540px;
+    height: auto;
+    aspect-ratio: 1/1;
+
     z-index: 10;
     pointer-events: auto;
+
+    
   }
+
 
 
   .sok-card {
@@ -186,13 +195,14 @@ const savoirFaires = Object.values(
 
 
     .sok-card__container {
+     
       overflow: hidden;
   
 
       @include breakpoint(md) {
         display: flex;
         gap: 0;
-        min-height: 110dvh; // 30dvh de plus , pour debords après le scroll
+        min-height: 100dvh; // 30dvh de plus , pour debords après le scroll
       }
 
       // ===== Bandeau latéral =====
@@ -271,7 +281,7 @@ const savoirFaires = Object.values(
 
         .texts-wrapper {
           flex: 0 0 calc(var(--col-size) * 8);
-          padding: 1rem;
+          //padding: 1rem;
 
           @include breakpoint(md) {
             flex: 0 0 calc(var(--col-size) * 8);
@@ -357,9 +367,10 @@ const savoirFaires = Object.values(
 
 
 
+
   .bandeau-image img {
     width: 100dvw;
-    height: 110dvh;
+    height: 100dvh;
     object-fit: cover;
     object-position: top;
 

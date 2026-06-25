@@ -23,7 +23,10 @@ const { descContent = "lorem ipsum" } = Astro.props;
 ---
 
 <Layout title="Page Accueil" description={descContent}>
-	<!-- <Grid /> -->
+
+	
+
+	<Grid />
 	<Hero />
 
 	<!-- Bouton retour en haut -->
@@ -32,40 +35,32 @@ const { descContent = "lorem ipsum" } = Astro.props;
 		<span class="oka-spinner"></span>
 	</button>
 	
+
 	<Offres /> 
 
-	<!-- La hauteur des spacer , incide sur le scroll -->
-	<!-- <div class="oka-spacer  -xxl" aria-hidden="true"></div>
-	<div class="oka-spacer  -xxl" aria-hidden="true"></div>
-	<div class="oka-spacer  -xxl" aria-hidden="true"></div>
-	<div class="oka-spacer  -xxl" aria-hidden="true"></div>	
-	<div class="oka-spacer  -xxl" aria-hidden="true"></div>
-	<div class="oka-spacer  -xxl" aria-hidden="true"></div> -->
 	
 	<SavoirFaire />
 
-	<div class="oka-spacer  -xxl" aria-hidden="true"></div>
-	
-	
-	
+	<!-- <div class="oka-spacer  -xxl" aria-hidden="true"></div> -->
+
 	<!-- <Innover />	 -->
 
 	<!-- <Entreprise /> -->
 
-	<div class="oka-appWrap -fluid zzoka-darkMode oka-surface">
+	<div class="oka-appWrap -full">
    
 		<section class="flex-grid sok-avantages">
 			<div class="oka-spacer -xl" aria-hidden="true"></div>
 
-			<div class="col col-1"></div>
+			<div class="col col-4"></div>
 			
-			<div class="col col-14">
+			<div class="col col-8">
 
 
-				<h2 class="oka-h -xl">
+				<!-- <h2 class="oka-h -xl">
 					Lorem ipsum dolor sit amet consectetur 
 					elementum magna odio.
-				</h2>
+				</h2> -->
 
 
 				<div class="oka-spacer -lg" aria-hidden="true"></div>
@@ -99,7 +94,10 @@ const { descContent = "lorem ipsum" } = Astro.props;
 </style>
 
 
+
 <style is:inline>
+
+
 
 	.back-to-top{
 		position: fixed;
@@ -125,8 +123,61 @@ const { descContent = "lorem ipsum" } = Astro.props;
 		outline:2px solid var(--oka-color-bd); 
 	}
 
+
+
+:root{
+	/* 0. Animations : Vitesse des animation globale */
+	--animation-velocity : 0.35s;
+}
+
+
+
+
+
+
+
+
 </style>
 
+<script is:inline data-astro-rerun>
+
+/* 5. Animations : Detect l'entrée dans le viewport" */
+// Callback partagé : ajoute -visible puis arrête d'observer la cible
+// Note: utilisé par l'observer global ET les observers dédiés (data-reveal-offset)
+function onReveal(entries, obs) {
+	entries.forEach(e => {
+		if (e.isIntersecting) {
+			e.target.classList.add("isReveal");
+			obs.unobserve(e.target);
+		}
+	});
+}
+
+// Observer par defaut
+const observer = new IntersectionObserver(onReveal, {
+	rootMargin: "0px 0px -10% 0px", // Décalage par default 10% au dessus de la ligne de flottaison
+	threshold: 0.5 // 50% de l'element dans le viewport // 0 pixel
+}); 
+
+
+// Observe
+document.querySelectorAll("[data-reveal]").forEach(el => {
+	// Si data-reveal-offset présent → Observer dédié avec son rootMargin
+	const offset = el.dataset.revealOffset;
+
+	if (offset) {
+		const customObserver = new IntersectionObserver(onReveal, {
+			rootMargin: offset,   // ex: "0 0 -50% 0"
+			threshold: 0.5
+		});
+		customObserver.observe(el);
+	} else {
+		observer.observe(el);
+	}
+});
+
+
+</script>
 
 <script is:inline data-astro-rerun>
 	(() => {

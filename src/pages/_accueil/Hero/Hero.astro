@@ -3,9 +3,6 @@
 import Grid from "../../../components/commun/grid.astro";
 import GrilleIntro from "./components/GrilleIntro.astro";
 
-// ===== Composants d'animations =====
-import Revealtext from "../../../animations/RevealText.astro";
-import RevealMask from "../../../animations/RevealMask.astro";
 
 // ===== Fichiers Markdown =====
 import * as paragrapheHero from "../../../contenus/accueil/hero/paragraphe-hero.md"
@@ -165,7 +162,14 @@ const grilleBottom = [
          
          </div>
          <div class="col col-14">
-             <GrilleIntro cols="7" rows="1" ratio="0" dataAttrs={{ appearGroup: "", delay: "0.4" }} items={grilleTop} />
+            <GrilleIntro 
+              cols="7" 
+              rows="1" 
+              ratio="0" 
+              dataAttrs={{ reveal: "up-group"}} 
+              cssInline="--reveal-delay: 2s"
+              items={grilleTop} 
+            />
          </div>
       </div>
 
@@ -174,10 +178,11 @@ const grilleBottom = [
          <div class="col col-8"></div>
          <div class="col col-8">
             <GrilleIntro
-               cols="4"
-               rows="1"
-               dataAttrs={{ appearGroup: "", delay: "1.5" , offsetLg: "top 100%"  }}
-               items={grilleBottom}
+              cols="4"
+              rows="1"
+              dataAttrs={{ reveal: "up-group", offsetLg: "top 100%"  }}
+              cssInline="--reveal-delay: 3s" 
+              items={grilleBottom}
             />
             <div class="oka-spacer -xl" aria-hidden="true"></div>
          </div>
