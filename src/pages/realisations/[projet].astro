@@ -95,47 +95,57 @@ const TextContent = Object.entries(textFiles)
   title={projectData.title || "Projet"}
   description={projectData.description || `Découvrez en détail notre réalisation pour le projet ${projectData.title}.`}
 >
-  <div class="oka-appWrap -fluid oka-lightMode oka-surface">
+  <div class="oka-appWrap -full oka-lightMode oka-surface">
     <section class="_ctnr-inline">
       <div class="oka-spacer -xl" aria-hidden="true"></div>
       <div class="oka-spacer -lg" aria-hidden="true"></div>
 
-      <div class="sok-projet__grid-global">
+      <div class="sok-projet__top-grid">
         
         <header class="sok-projet__zone-header">
-
-          <button class="oka-bt -sm -outlined" onclick="history.back()">
-            <div class="oka-bt__ico"><i class="fa fa-arrow-left"></i></div>
-            <div class="oka-spinner"></div>
-          </button>
 
           <RevealText>
             <div class="oka-data -xs">
               <Typper text="NOS RÉALISATIONS." />
             </div>
           </RevealText>
-          
+
+          <button class="oka-bt -sm -ghost" onclick="history.back()" aria-label="Retourner à la page précédente">
+            <span class="oka-bt__ico" aria-hidden="true"><i class="fa fa-arrow-left"></i></span>
+            <span class="oka-spinner" aria-hidden="true"></span>
+          </button>
+
         </header>
 
         <div class="sok-projet__zone-intro">
-
           <div class="oka-spacer -xs" aria-hidden="true"></div>
 
           <RevealText>
-              
-              <div class="oka-flex -top-left">
-
-                <div class="oka-h -xl -crop">{projectData.title}</div>
-                <span class="oka-h -md">{projectData.subtitle}</span>
-
-              </div>
-
+            <div class="oka-flex -top-left">
+              <div class="oka-h -xl -crop">Projet {projectData.title}</div>
+              <span class="oka-h -md">({projectData.subtitle})</span>
+            </div>
           </RevealText>
 
-          <p class="sok-paragraph oka-text -lg">
-            {projectData.heroParagraph}
-          </p>
+        </div>
 
+        <div class="sok-projet__zone-media-hero">
+          {(projectData.videoHero || projectData.imageHero) && (
+            <MediaWrapper ratio="16/9" radius="sm">
+              {projectData.videoHero ? (
+                <VideoSok 
+                  srcVideo={projectData.videoHero} 
+                  typeVideo="mp4" 
+                  thumbnail={projectData.videoThumbnail}
+                />
+              ) : (
+                <ImageSok 
+                  imagePath={projectData.imageHero} 
+                  altText={`Illustration principale du projet ${projectData.title}`} 
+                />
+              )}
+            </MediaWrapper>
+          )}
         </div>
           
         <aside class="sok-projet__zone-sidebar">
@@ -156,40 +166,38 @@ const TextContent = Object.entries(textFiles)
               <h3 class="oka-h -sm -crop">Année</h3>
               <p class="oka-text">{projectData.annee}</p>
             </li>
-            <li class="sok-projet__infos-item -fullwidth">
-              <h3 class="oka-h -sm -crop">Technologies</h3>
-              <div class="oka-spacer -sm" aria-hidden="true"></div>
-              <div class="sok-projet__technologies">
-                {projectData.technologies?.map((tech: any) => (
-                  <img src={tech.src} alt={tech.alt} />
-                ))}
-              </div>
-            </li>
           </ul>
         </aside>
 
-        <div class="sok-projet__zone-media-hero">
-          {(projectData.videoHero || projectData.imageHero) && (
-            <MediaWrapper ratio="16/9" radius="sm">
-              {projectData.videoHero ? (
-                <VideoSok 
-                  srcVideo={projectData.videoHero} 
-                  typeVideo="mp4" 
-                  thumbnail={projectData.videoThumbnail}
-                />
-              ) : (
-                <ImageSok 
-                  imagePath={projectData.imageHero} 
-                  altText={`Illustration principale du projet ${projectData.title}`} 
-                />
-              )}
-            </MediaWrapper>
-          )}
+        <div class="sok-projet__zone-description">
+          <p class="sok-paragraph oka-text -lg">
+            {projectData.heroParagraph}
+          </p>
         </div>
 
-        <article class="sok-projet__zone-body-text">
+      </div>
+
+      <div class="oka-spacer -xl" aria-hidden="true"></div>
+
+      <div class="sok-projet__bottom-grid">
+
+        <div class="sok-projet__zone-technos -fullwidth">
+
+          <h3 class="oka-h -sm -crop">Technologies</h3>
+          <div class="oka-spacer -sm" aria-hidden="true"></div>
+          <div class="sok-projet__technologies">
+            {projectData.technologies?.map((tech: any) => (
+              <img src={tech.src} alt={tech.alt} />
+            ))}
+          </div>
+
+        </div>
+        
+        <article class="sok-projet__zone-text">
           {TextContent && <TextContent />}
         </article>
+
+        <div class="oka-spacer -xl" aria-hidden="true"></div>
 
         <section class="sok-projet__zone-gallery">
           {images.map((img: ImageItem) => (
@@ -213,7 +221,6 @@ const TextContent = Object.entries(textFiles)
   gsap.registerPlugin(ScrollTrigger);
 
   document.addEventListener("astro:page-load", () => {
-
     const galleryItems = document.querySelectorAll(".sok-projet__zone-gallery .gallery-item");
     const isMobile = window.matchMedia("(max-width: 768px)").matches;
 
@@ -284,101 +291,173 @@ const TextContent = Object.entries(textFiles)
   }
 
   // ==========================================
-  // GESTIONS DES GRILLES
+  // Styles grids
   // ==========================================
   
-  .sok-projet__grid-global {
-    
+  // noms des grilles top 
+  .sok-projet__zone-header { grid-area: nav; }
+  .sok-projet__zone-intro { grid-area: titre; }
+  .sok-projet__zone-sidebar { grid-area: tag; }
+  .sok-projet__zone-media-hero { grid-area: visuel; }
+  .sok-projet__zone-description { grid-area: intro; }
+
+  .sok-projet__top-grid {
     display: grid;
     gap: 2rem;
     width: 100%;
     
-    // Configuration Mobile
+    // GRID MOBILE XS & SM
+    grid-template-columns: 1fr;
     grid-template-areas: 
-      "header"
-      "intro"
-      "sidebar"
-      "mediahero"
-      "bodytext"
-      "gallery";
+      "nav"
+      "titre"
+      "visuel"
+      "tag"
+      "intro";
 
-    @include breakpoint(xs) {
-      margin-top: 2rem;
+    @include breakpoint(xs) { 
+      margin-top: 2rem; 
     }
-    @include breakpoint(sm) {
-      margin-top: 2rem;
-    }
-    @include breakpoint(md) {
-      margin-top: 0;
+    
+    @include breakpoint(sm) { 
+      margin-top: 2rem; 
     }
 
-    // Configuration Desktop
+    // GRID TABLETTE MD
     @include breakpoint(md) {
-      gap: 3rem 0; // Gère l'espacement vertical sans casser l'alignement horizontal
-      
-      grid-template-columns: calc(var(--col-size) * 3) calc(var(--col-size) * 8) 1fr;
+      gap: 3rem 0; 
+      grid-template-columns: 
+        calc(var(--col-size) * 1) 
+        calc(var(--col-size) * 3) 
+        calc(var(--col-size) * 1) 
+        calc(var(--col-size) * 10) 
+        calc(var(--col-size) * 1);
+
       grid-template-areas: 
-        "header      intro      ."
-        "sidebar     mediahero  ."
-        "sidebar     bodytext   gallery";
+        ".    nav      .     titre    ."
+        ".    tag      .     visuel   ."
+        ".    tag      .     intro    .";
+    }
+
+    // GRID ORDINATEUR LG
+    @include breakpoint(lg) {
+      gap: 4rem 0; 
+      grid-template-columns: 
+        calc(var(--col-size) * 1) 
+        calc(var(--col-size) * 4) 
+        calc(var(--col-size) * 1) 
+        calc(var(--col-size) * 8) 
+        calc(var(--col-size) * 2);
+
+      grid-template-areas: 
+        ".    nav      .     .        ."
+        ".    titre    .     .        ."
+        ".    intro    .     tag      tag"
+        ".    intro    .     visuel   .";
     }
   }
 
-  // Affectation des zones aux éléments de structure
-  .sok-projet__zone-header { 
-    grid-area: header; 
-  }
-  .sok-projet__zone-intro { 
-    grid-area: intro; 
-  }
-  .sok-projet__zone-sidebar { 
-    grid-area: sidebar; 
-  }
-  .sok-projet__zone-media-hero { 
-    grid-area: mediahero; 
-  }
-  .sok-projet__zone-body-text { 
-    grid-area: bodytext; 
-  }
-  .sok-projet__zone-gallery { 
-    grid-area: gallery; 
-  }
+  // noms des grilles bottom
+  .sok-projet__zone-technos { grid-area: technos; }
+  .sok-projet__zone-text { grid-area: text; }
+  .sok-projet__zone-gallery { grid-area: gallery; }
 
-
-  // ==========================================
-  // STYLES INDIVIDUELS DES ZONES
-  // ==========================================
-
-  // Zone Header
-  .sok-projet__zone-header {
-    display: flex;
-    align-items: center;
-    gap: 1.5rem;
-
-    @include breakpoint(md) {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 1rem;
-    }
-  }
-
-  // Zone Intro / Paragraphe principal
-  .sok-paragraph { 
-    padding: 0;
-    margin-top: 1.5rem;
+  .sok-projet__bottom-grid {
+    display: grid;
+    gap: 2rem;
     width: 100%;
     
-    @include breakpoint(md) { 
-      margin-top: 2rem;
-      max-width: 90%; 
-    } 
+    // GRID MOBILE XS & SM
+    grid-template-columns: 1fr;
+    grid-template-areas: 
+      "text     text"
+      "technos  technos"
+      "gallery  gallery";
+
+    @include breakpoint(xs) { 
+      margin-top: 2rem; 
+    }
+    
+    @include breakpoint(sm) { 
+      margin-top: 2rem; 
+    }
+
+    // GRID TABLETTE MD
+    @include breakpoint(md) {
+
+      .sok-projet__zone-gallery {
+        display: flex;
+        flex-direction: row;
+      }
+
+      .sok-projet__technologies {
+        display: flex;
+        flex-direction: column;
+      }
+
+      gap: 3rem 0; 
+      grid-template-columns: 
+        calc(var(--col-size) * 1) 
+        calc(var(--col-size) * 3) 
+        calc(var(--col-size) * 1) 
+        calc(var(--col-size) * 10) 
+        calc(var(--col-size) * 1);
+
+      grid-template-areas: 
+        ".    technos      .           text       ."
+        ".    technos      .           text       ."
+        ".    gallery      gallery     gallery    .";
+    }
+
+    // GRID ORDINATEUR LG
+    @include breakpoint(lg) {
+
+      .sok-projet__zone-gallery {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .sok-projet__technologies {
+        display: flex;
+        flex-direction: row;
+      }
+
+      .sok-projet__zone-technos {
+        align-self: end;
+      }
+
+      gap: 4rem 0; 
+      grid-template-columns: 
+        calc(var(--col-size) * 1) 
+        calc(var(--col-size) * 4) 
+        calc(var(--col-size) * 1) 
+        calc(var(--col-size) * 8) 
+        calc(var(--col-size) * 2);
+
+      grid-template-areas: 
+        ".    gallery     .     text       ."
+        ".    gallery     .     text       ."
+        ".    gallery     .     text       ."
+        ".    gallery     .     technos    .";
+    }
   }
 
-  // Zone Sidebar
+
+  // ==========================================
+  // STYLES NON GRID
+  // ==========================================
+
+
+  .sok-paragraph { 
+    padding: 0;
+    margin: 0;
+    width: 100%;
+  }
+
   .sok-projet__zone-sidebar {
     .sok-projet__infos-list {
       display: grid;
-      grid-template-columns: repeat(2, 1fr); // 2 colonnes compactes sur mobile
+      grid-template-columns: repeat(2, 1fr); 
       gap: 1.5rem;
       margin: 0;
       padding: 0;
@@ -388,8 +467,12 @@ const TextContent = Object.entries(textFiles)
         display: flex;
         flex-direction: column;
         gap: 2rem;
-        position: sticky;
-        top: 4rem;
+      }
+      @include breakpoint(lg) {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr); 
+        gap: 2rem 1.5rem;
+        width: 100%;
       }
 
       .-fullwidth {
@@ -399,36 +482,25 @@ const TextContent = Object.entries(textFiles)
     }
   }
 
-  // Liste des technologies
   .sok-projet__technologies {
     display: grid; 
     grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
-    gap: 0.75rem;
+    gap: 1rem;
     width: 100%;
 
-    @include breakpoint(md) {
-      grid-template-columns: repeat(3, 4rem); 
-      gap: 1rem;
-    }
 
     img { 
       width: 100%;
-      max-width: 4rem;
+      max-width: 3rem;
       height: auto;
     }
   }
 
-  // Hero : Image ou vidéo principale
   .sok-projet__zone-media-hero {
     width: 100%;
-    
-    @include breakpoint(md) {
-      width: 85%; // Évite que le hero prenne toute la largeur de sa colonne sur desktop
-    }
   }
 
-  // Zone Texte
-  .sok-projet__zone-body-text {
+  .sok-projet__zone-text {
     width: 100%;
     
     p {
@@ -437,16 +509,18 @@ const TextContent = Object.entries(textFiles)
     }
   }
 
-  // Zone Galerie d'images secondaires
   .sok-projet__zone-gallery {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: 0.5fr 0.5fr;
     gap: 2rem;
     width: 100%;
 
+    @include breakpoint(md) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
     .gallery-item {
       width: 100%;
-      
       img {
         width: 100%;
         height: auto;
