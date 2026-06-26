@@ -139,45 +139,7 @@ const { descContent = "lorem ipsum" } = Astro.props;
 
 </style>
 
-<script is:inline data-astro-rerun>
 
-/* 5. Animations : Detect l'entrée dans le viewport" */
-// Callback partagé : ajoute -visible puis arrête d'observer la cible
-// Note: utilisé par l'observer global ET les observers dédiés (data-reveal-offset)
-function onReveal(entries, obs) {
-	entries.forEach(e => {
-		if (e.isIntersecting) {
-			e.target.classList.add("isReveal");
-			obs.unobserve(e.target);
-		}
-	});
-}
-
-// Observer par defaut
-const observer = new IntersectionObserver(onReveal, {
-	rootMargin: "0px 0px -10% 0px", // Décalage par default 10% au dessus de la ligne de flottaison
-	threshold: 0.5 // 50% de l'element dans le viewport // 0 pixel
-}); 
-
-
-// Observe
-document.querySelectorAll("[data-reveal]").forEach(el => {
-	// Si data-reveal-offset présent → Observer dédié avec son rootMargin
-	const offset = el.dataset.revealOffset;
-
-	if (offset) {
-		const customObserver = new IntersectionObserver(onReveal, {
-			rootMargin: offset,   // ex: "0 0 -50% 0"
-			threshold: 0.5
-		});
-		customObserver.observe(el);
-	} else {
-		observer.observe(el);
-	}
-});
-
-
-</script>
 
 <script is:inline data-astro-rerun>
 	(() => {

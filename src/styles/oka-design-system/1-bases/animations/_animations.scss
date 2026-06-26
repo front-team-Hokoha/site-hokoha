@@ -105,6 +105,8 @@ Animations
 :root{
 	/* 0. Animations : Vitesse des animation globale */
 	--animation-velocity : 0.35s;
+  --animation-zoom : 0.6;
+  --animation-translate : 60px;
 }
 
 /* 1. Animations : Fallback par défaut : pas d’animation */
@@ -122,7 +124,7 @@ Animations
 	[data-reveal="up-group"] > * {
 
 		opacity: 0;
-		transform: translateY(60px) scale(0.6);
+		transform: translateY(var(--animation-translate)) scale(var(--animation-zoom));
 		transition: opacity var(--animation-velocity) ease, transform var(--animation-velocity) ease;
 		
 		transition-delay: var(--reveal-delay, 0ms);
@@ -144,7 +146,7 @@ Animations
 	[data-reveal="fadeIn-group"] > * {
 
 		opacity: 0;
-		transform: scale(0.6);
+		transform: scale(var(--animation-zoom));
 		transition: opacity var(--animation-velocity) ease, transform var(--animation-velocity) ease;
 		
 		transition-delay: var(--reveal-delay, 0ms);
@@ -160,5 +162,59 @@ Animations
 		opacity: 1;
     transform: none;
 	}
+
+
+  /* Apparition depuis la gauche ---------------------------------------- */
+  [data-reveal="left"],
+  [data-reveal="left-group"] > * {
+    opacity: 0;
+    transform: translateX(calc(var(--animation-translate) * (-3))) scale(var(--animation-zoom));
+    transition: opacity var(--animation-velocity) ease,
+                transform var(--animation-velocity) ease;
+
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  /* Delay multiples */
+  [data-reveal="left-group"] > * {
+    transition-delay: calc(
+      var(--reveal-delay, 0ms) +
+      calc(var(--animation-velocity) / 2) * sibling-index()
+    );
+  }
+
+  /* Activation */
+  .isReveal[data-reveal="left"],
+  .isReveal[data-reveal="left-group"] > * {
+    opacity: 1;
+    transform: none;
+  }
+
+
+  /* Apparition depuis la droite ---------------------------------------- */
+  [data-reveal="right"],
+  [data-reveal="right-group"] > * {
+    opacity: 0;
+    transform: translateX(calc(var(--animation-translate) * 3)) scale(var(--animation-zoom));
+    transition: opacity var(--animation-velocity) ease,
+                transform var(--animation-velocity) ease;
+
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  /* Delay multiples */
+  [data-reveal="right-group"] > * {
+    transition-delay: calc(
+      var(--reveal-delay, 0ms) +
+      calc(var(--animation-velocity) / 2) * sibling-index()
+    );
+  }
+
+  /* Activation */
+  .isReveal[data-reveal="right"],
+  .isReveal[data-reveal="right-group"] > * {
+    opacity: 1;
+    transform: none;
+  }
 
 }
