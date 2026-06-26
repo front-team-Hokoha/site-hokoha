@@ -161,4 +161,71 @@ Animations
     transform: none;
 	}
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  /* Apparition depuis la gauche ---------------------------------------- */
+  [data-reveal="left"],
+  [data-reveal="left-group"] > * {
+    opacity: 0;
+    transform: translateX(-300px) scale(0.6);
+    transition: opacity var(--animation-velocity) ease,
+                transform var(--animation-velocity) ease;
+
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  /* Delay multiples */
+  [data-reveal="left-group"] > * {
+    transition-delay: calc(
+      var(--reveal-delay, 0ms) +
+      calc(var(--animation-velocity) / 2) * sibling-index()
+    );
+  }
+
+  /* Activation */
+  .isReveal[data-reveal="left"],
+  .isReveal[data-reveal="left-group"] > * {
+    opacity: 1;
+    transform: none;
+  }
+
+
+  /* Apparition depuis la droite ---------------------------------------- */
+  [data-reveal="right"],
+  [data-reveal="right-group"] > * {
+    opacity: 0;
+    transform: translateX(300px) scale(0.6);
+    transition: opacity var(--animation-velocity) ease,
+                transform var(--animation-velocity) ease;
+
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  /* Delay multiples */
+  [data-reveal="right-group"] > * {
+    transition-delay: calc(
+      var(--reveal-delay, 0ms) +
+      calc(var(--animation-velocity) / 2) * sibling-index()
+    );
+  }
+
+  /* Activation */
+  .isReveal[data-reveal="right"],
+  .isReveal[data-reveal="right-group"] > * {
+    opacity: 1;
+    transform: none;
+  }
+
 }

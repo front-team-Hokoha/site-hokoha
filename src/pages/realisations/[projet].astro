@@ -200,9 +200,9 @@ const TextContent = Object.entries(textFiles)
         <div class="oka-spacer -xl" aria-hidden="true"></div>
 
         <section class="sok-projet__zone-gallery">
-          {images.map((img: ImageItem) => (
-            <div class="gallery-item">
-              <ImageSok imagePath={img.src} altText={img.alt} />
+          {images.map((img: ImageItem, index: number) => (
+            <div class="gallery-item" data-reveal={index % 2 === 0 ? "left" : "right"}>
+              <ImageSok imagePath={img.src} altText={img.alt}/>
             </div>
           ))}
         </section>
@@ -214,61 +214,6 @@ const TextContent = Object.entries(textFiles)
     </section>
   </div>
 
-<script>
-  import gsap from "gsap";
-  import ScrollTrigger from "gsap/ScrollTrigger";
-
-  gsap.registerPlugin(ScrollTrigger);
-
-  document.addEventListener("astro:page-load", () => {
-    const galleryItems = document.querySelectorAll(".sok-projet__zone-gallery .gallery-item");
-    const isMobile = window.matchMedia("(max-width: 768px)").matches;
-
-    galleryItems.forEach((item, index) => {
-      const direction = index % 2 === 0 ? -40 : 40;
-
-      gsap.set(item, {
-        willChange: "transform",
-        transformOrigin: "center",
-      });
-
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: item,
-          start: isMobile ? "top 95%" : "top 85%",
-          end: "bottom top",
-          scrub: 0.8,
-          invalidateOnRefresh: true,
-        }
-      });
-
-      tl.fromTo(item,
-        {
-          opacity: 0,
-          x: isMobile ? direction / 4 : direction, 
-          y: isMobile ? 30 : 60,
-          scale: 0.95,
-          rotate: isMobile ? 0 : (direction > 0 ? 2 : -2),
-        },
-        {
-          opacity: 1,
-          x: 0,
-          y: 0,
-          scale: 1,
-          rotate: 0,
-          duration: 1,
-          ease: "power3.out",
-        }
-      );
-
-      tl.to(item, {
-        y: index % 2 === 0 ? -15 : -30,
-        ease: "none",
-        duration: 1,
-      }, 0);
-    });
-  });
-</script>
 </Layout>
 
 <GlobalStyles />
