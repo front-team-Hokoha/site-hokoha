@@ -200,8 +200,8 @@ const TextContent = Object.entries(textFiles)
         <div class="oka-spacer -xl" aria-hidden="true"></div>
 
         <section class="sok-projet__zone-gallery">
-          {images.map((img: ImageItem, index: number) => (
-            <div class="gallery-item" data-reveal={index % 2 === 0 ? "left" : "right"}>
+          {images.map((img: ImageItem) => (
+            <div class="gallery-item" data-reveal="left">
               <ImageSok imagePath={img.src} altText={img.alt}/>
             </div>
           ))}
