@@ -1,48 +1,59 @@
-<div class="grid-bg-fx__grid flex-grid ">
+
+---
+// Import SVG lignes décoratives de la grille
+import line1 from "../../assets/svg/line1.svg";
+import line2 from "../../assets/svg/line2.svg";
+import line4 from "../../assets/svg/line4.svg";
+import line8 from "../../assets/svg/line8.svg";
+import line11 from "../../assets/svg/line11.svg";
+
+---
 
 
-<div class="col col-1" >
 
-    
+<div class="grid-bg-fx__grid flex-grid sok-bgLines">
+
+
+        
     <div class="col col-1"></div>
     <div class="col col-1"></div>
     <div class="col col-1" ></div>
+    <div class="col col-1"></div>
+    <div class="col col-1"></div>
 
-
-        <div class="persp"></div>
-    </div>
     <div class="col col-1">
-        <div class="persp"></div>
+        <!-- SVG Line11 -->
+        <img src={line11.src} alt="" class="sok-bgLine -line11">
     </div>
-    <div class="col col-1">
-        <div class="persp"></div>
-    </div>
-    <div class="col col-1" >
-        <div class="persp"></div>
-    </div>
-    <div class="col col-1" >
-        <div class="persp"></div>
-    </div>
-    <div class="col col-1">
-        <div class="persp"></div>
-    </div>
-    <div class="col col-1">
-        <div class="persp"></div>
-    </div>
-    <div class="col col-1">
-        <div class="persp"></div>
-    </div>
-    <div class="col col-1">
-        <div class="persp"></div>
-    </div>
-
-
-
-    <div class="col col-1" ></div>
 
     <div class="col col-1"></div>
     <div class="col col-1"></div>
-    <div class="col col-1" ></div>
+
+    <div class="col col-1">
+        <!-- SVG Line8 -->
+        <img src={line8.src} alt="" class="sok-bgLine -line8">
+    </div>
+
+    <div class="col col-1"></div>
+    <div class="col col-1"></div>
+    <div class="col col-1"></div>
+
+    <div class="col col-1">
+        <!-- SVG Line4 -->
+        <img src={line4.src} alt="" class="sok-bgLine -line4">
+    </div>
+
+    <div class="col col-1"></div>
+
+    <div class="col col-1">
+        <!-- SVG Line2 -->
+        <img src={line2.src} alt="" class="sok-bgLine -line2">
+    </div>
+
+    <div class="col col-1">
+        <!-- SVG Line1 -->
+        <img src={line1.src} alt="" class="sok-bgLine -line1">
+    </div>
     
 
 </div>
@@ -82,6 +93,34 @@
     border-right: 1px solid var(--oka-color-bd-primary-minimal);
     border:none;
 }
+
+
+.sok-bgLine {
+    position:absolute;
+    left: 0;
+    top:0;
+    opacity: 0.45;
+}
+
+.sok-bgLine.-line1 {
+    width: calc(var(--col-size) * 1);
+}
+
+.sok-bgLine.-line2 {
+    width: calc(var(--col-size) * 2);
+}
+.sok-bgLine.-line4 {
+    width: calc(var(--col-size) * 4);
+}
+.sok-bgLine.-line8 {
+    width: calc(var(--col-size) * 8);
+}
+.sok-bgLine.-line11 {
+    width: calc(var(--col-size) * 11);
+}
+
+
+
 
 
 
