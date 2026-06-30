@@ -296,7 +296,17 @@ const MdContent = detailMd as any;
         const grid      = cell.closest<HTMLElement>('.hex-grid');
         const targetRect = isMobile
           ? { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight }
-          : (grid ? grid.getBoundingClientRect() : polyRect);
+          // : (grid ? grid.getBoundingClientRect() : polyRect);
+          : (() => {
+            const width = window.innerWidth * 0.9;
+            const height = window.innerHeight * 0.9;
+            return {
+              left: (window.innerWidth - width) / 2,
+              top: (window.innerHeight - height) / 2,
+              width,
+              height,
+            }
+          })();
 
         // Positionne immédiatement sur le polygone
         gsap.set(overlay, {

@@ -28,17 +28,6 @@ const grilleTop = [
   },
   {
     type: "static",
-    imageUrl: "/src/assets/images/environnement/uxdesign.jpg",
-    alt: "Conception d'expérience utilisateur"
-  },
-  {
-    type: "flip",
-    frontText: "test",
-    backText: "back test",
-    color: "-metier"
-  },
-  {
-    type: "static",
     imageUrl: "/src/assets/images/test2.jpg",
     alt: "Développement web"
   },
@@ -60,42 +49,6 @@ const grilleTop = [
   },
 ];
 
-const grilleBottom = [
-  {
-    type: "static",
-    imageUrl: "/src/assets/images/environnement/uxdesign.jpg",
-    alt: "Conception UX"
-  },
-  {
-    type: "static",
-    imageUrl: "/src/assets/images/environnement/uxdesign.jpg",
-    alt: "Conception UX"
-  },
-
-  {
-    type: "flip",
-    frontText: "",
-    backText: "Back Texte",
-    color: "-metier",
-    images: [
-      {
-        src: "/src/assets/images/test2.jpg",
-        alt: "dev: Kévin LARUE"
-      },
-      {
-        src: "/src/assets/images/test.jpg",
-        alt: "dev: Kévin ALONZO"
-      }
-    ]
-  },
-
-  {
-    type: "flip",
-    frontText: "test",
-    backText: "back test",
-    color: "-app"
-  }
-];
 ---
 
 <div class="oka-appWrap -full">
@@ -158,12 +111,12 @@ const grilleBottom = [
       </div>
    
       <div class="flex-grid">
-         <div class="col col-2">
+         <div class="col col-1">
          
          </div>
-         <div class="col col-14">
+         <div class="col col-15">
             <GrilleIntro 
-              cols="7" 
+              cols="5" 
               rows="1" 
               ratio="0" 
               dataAttrs={{ reveal: "up-group"}} 
@@ -172,22 +125,6 @@ const grilleBottom = [
             />
          </div>
       </div>
-
-      <!-- Mobile: GrilleIntro visible only on mobile (oka-show--md) -->
-      <div class="flex-grid oka-show--md">
-         <div class="col col-8"></div>
-         <div class="col col-8">
-            <GrilleIntro
-              cols="4"
-              rows="1"
-              dataAttrs={{ reveal: "up-group", offsetLg: "top 100%"  }}
-              cssInline="--reveal-delay: 3s" 
-              items={grilleBottom}
-            />
-            <div class="oka-spacer -xl" aria-hidden="true"></div>
-         </div>
-      </div>
-
    </section>
 </div>
 
