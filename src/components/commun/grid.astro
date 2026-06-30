@@ -86,17 +86,16 @@ import line11 from "../../assets/svg/line11.svg";
     }
 
 }
+
+.sok-bgLines{
+ 
+    top: 0;
+
    
-.grid-bg-fx__grid > * {
-    position: relative;
-
-    perspective: 100px;
-
-    background-color: transparent !important;
-    opacity: 0.5;
-    border-right: 1px solid var(--oka-color-bd-primary-minimal);
-    border:none;
 }
+
+
+
 
 
 .sok-bgLine {
@@ -124,26 +123,11 @@ import line11 from "../../assets/svg/line11.svg";
 }
 
 
+</style>
 
-
-
-
-.persp{
-    position: absolute;
-    z-index: 2  ;
-    top: -4dvh;
-    left: 0;
-    width: 200dvw;
-    height: 300dvh;
- 
-    border-radius: 3rem;
-    border: 1px solid var(--oka-color-bd-primary-subtle);
-
-    transform: skewY(-9deg);
-    transform-style: preserve-3d; 
-
-
+<style lang="scss" global>
+.-OffresPinned .sok-bgLines {
+    position: fixed;
+    border:1px solid green;
 }
-
-
 </style>

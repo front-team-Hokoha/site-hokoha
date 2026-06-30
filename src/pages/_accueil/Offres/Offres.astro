@@ -292,13 +292,20 @@ import Grid from "../../../components/commun/grid.astro";
         end: () => `+=${(OFFRES.length + 1) * OFFRE_SCROLL_STEP}`,
         pin: true,
         invalidateOnRefresh: true, // recalcul à chaque refresh pour éviter les décalages
+        // Ajoute .-pinned sur root quand pin actif, retire quand pin relâché
+        // Note: isActive = true entre start et end (couvre scroll haut/bas)
+        // .claude 29/06/2026
+        onToggle: (self) => document.body.classList.toggle("-OffresPinned", self.isActive),
 
         onRefresh: () => {
           updateGridMetrics();
         }
       });
 
-      cleanFunctions.push(() => pinTrigger.kill());
+      cleanFunctions.push(() => {
+        pinTrigger.kill();
+        root.classList.remove("-pinned"); // nettoie la class au kill du trigger
+      });
 
       OFFRES.forEach((offre, index) => {
         const offreId = offre.dataset.offre;

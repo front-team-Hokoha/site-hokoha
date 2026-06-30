@@ -250,14 +250,16 @@ const MdContent = detailMd as any;
         inner.style.transform = `rotateX(180deg)`;
       }
 
+      // doFlip idempotent : ne bascule QUE vers l'état flippé.
+      // Note: sans le garde (ancienne branche else = toggle), un double
+      //       dispatch "offre:enter" (listeners empilés au fil des navigations)
+      //       re-bascule le polygone en position cachée → invisible au retour.
+      // .claude 29/06/2026
       const doFlip = () => {
         if (!isFlipped) {
           backFace.style.transform = `rotate${currentAxis}(180deg)`;
           inner.style.transform = `rotate${currentAxis}(180deg)`;
           isFlipped = true;
-        } else {
-          inner.style.transform = '';
-          isFlipped = false;
         }
       };
 
@@ -346,7 +348,11 @@ const MdContent = detailMd as any;
     });
 
     // ── Réaction aux événements ScrollTrigger depuis Offres.astro ──
-    document.addEventListener("offre:enter", (e) => {
+    // Note: handlers nommés + retrait sur astro:before-swap, sinon ils s'empilent
+    //       à chaque navigation view-transitions et offre:enter est traité
+    //       plusieurs fois → flips parasites. (cf. PolygoneFlipProg)
+    // .claude 29/06/2026
+    const enterHandler = (e: Event) => {
       const { offre } = (e as CustomEvent).detail;
       document.querySelectorAll<HTMLElement>('.jsFlipExpand').forEach((poly) => {
         if (poly.classList.contains(`-${offre}`)) {
@@ -355,13 +361,22 @@ const MdContent = detailMd as any;
           (poly as any).doUnflip?.();
         }
       });
-    });
+    };
 
-    document.addEventListener("offre:leave", (e) => {
+    const leaveHandler = () => {
       document.querySelectorAll<HTMLElement>('.jsFlipExpand').forEach((poly) => {
         (poly as any).doUnflip?.();
       });
-    });
+    };
+
+    document.addEventListener("offre:enter", enterHandler);
+    document.addEventListener("offre:leave", leaveHandler);
+
+    // Nettoyage avant navigation : évite l'empilement des listeners
+    document.addEventListener("astro:before-swap", () => {
+      document.removeEventListener("offre:enter", enterHandler);
+      document.removeEventListener("offre:leave", leaveHandler);
+    }, { once: true });
 
   });
 </script>
