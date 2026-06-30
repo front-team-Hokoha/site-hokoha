@@ -12,22 +12,38 @@ import mauiContent from "../../../../contenus/accueil/offre/mobile/maui.md";
 import bluetoothContent from "../../../../contenus/accueil/offre/mobile/bluetooth.md";
 ---
 
-<div id="grilleTagsApp" class="sok-offre__grid hex-grid -hidden" data-rows="3" data-cols="5" data-ratio="0.2" data-reveal="up-group">
+<div id="grilleTagsApp" class="sok-offre__grid hex-grid -hidden" data-rows="3" data-cols="4" data-ratio="0.2" data-reveal="up-group">
 
   <!-- Polygone Application mobile -->
-  <PolygoneFlipExpand type="-app" colorBack="-web"    backText="Synchronisation de données" detailMd={syncContent as any} />
-  <PolygoneFlipProg   type="-app" colorBack="-app"    imageUrl="/src/assets/images/ambiance/app/image-1.png"/>
-  <PolygoneFlipExpand type="-app" colorBack="-metier" backText="Prise de photos"            detailMd={photosContent as any} />
-  <PolygoneFlipExpand type="-app" colorBack="-ia"     backText="Signatures"                 detailMd={signaturesContent as any} />
+  <div class="p1"><PolygoneFlipExpand type="-app" colorBack="-app" backText="Synchronisation de données" detailMd={syncContent as any} /></div>
+  <div class="p2"><PolygoneFlipExpand type="-app" colorBack="-app" backText="Prise de photos" detailMd={photosContent as any} /></div>
+  <div class="p3"><PolygoneFlipExpand type="-app" colorBack="-app" backText="Signatures" detailMd={signaturesContent as any} /></div>
 
-  <PolygoneFlipExpand type="-app" colorBack="-app"    backText="Notifications push"         detailMd={pushContent as any} />
-  <PolygoneFlipExpand type="-app" colorBack="-iot"    backText="iOS"                        detailMd={iosContent as any} />
-  <PolygoneFlipProg   type="-app" colorBack="-iot"    imageUrl="/src/assets/images/ambiance/app/image-2.png"/>
-  <PolygoneFlipExpand type="-app" colorBack="-web"    backText="Android"                    detailMd={androidContent as any} />
+  <div class="p4"><PolygoneFlipExpand type="-app" colorBack="-app" backText="Notifications push" detailMd={pushContent as any} /></div>
+  <div class="p5"><PolygoneFlipExpand type="-app" colorBack="-app" backText="iOS" detailMd={iosContent as any} /></div>
+  <div class="p6"><PolygoneFlipExpand type="-app" colorBack="-app" backText="Android" detailMd={androidContent as any} /></div>
 
-  <PolygoneFlipExpand type="-app" colorBack="-metier" backText="Windows"                    detailMd={windowsContent as any} />
-  <PolygoneFlipExpand type="-app" colorBack="-ia"     backText="Framework MAUI"             detailMd={mauiContent as any} />
-  <PolygoneFlipExpand type="-app" colorBack="-app"    backText="Bluetooth"                  detailMd={bluetoothContent as any} />
-  <PolygoneFlipProg   type="-app"                     imageUrl="/src/assets/images/ambiance/app/image-3.png"/>
+  <div class="p7"><PolygoneFlipExpand type="-app" colorBack="-app" backText="Windows" detailMd={windowsContent as any} /></div>
+  <div class="p8"><PolygoneFlipExpand type="-app" colorBack="-app" backText="Framework MAUI" detailMd={mauiContent as any} /></div>
+  <div class="p9"><PolygoneFlipExpand type="-app" colorBack="-app" backText="Bluetooth" detailMd={bluetoothContent as any} /></div>
 
 </div>
+
+<style lang="scss">
+  .hex-grid {
+    grid-template-areas: 
+      "p1  p2  p3  p4"
+      "p5  p6  p7  p8"
+      "p9  .   .    .";
+
+    .p1  { grid-area: p1; }
+    .p2  { grid-area: p2; }
+    .p3  { grid-area: p3; }
+    .p4  { grid-area: p4; }
+    .p5  { grid-area: p5; }
+    .p6  { grid-area: p6; }
+    .p7  { grid-area: p7; }
+    .p8  { grid-area: p8; }
+    .p9  { grid-area: p9; }
+  }
+</style>

@@ -12,22 +12,42 @@ import apiContent from "../../../../contenus/accueil/offre/metier/api.md";
 import interfaceMobileContent from "../../../../contenus/accueil/offre/metier/interface-mobile.md";
 ---
 
-<div id="grilleTagsMetier" class="sok-offre__grid hex-grid -hidden" data-rows="3" data-cols="5" data-ratio="0.2" data-reveal="up-group">
+<div id="grilleTagsMetier" class="sok-offre__grid hex-grid -hidden" data-rows="3" data-cols="4" data-ratio="0.2" data-reveal="up-group">
 
   <!-- Polygone Logiciels métiers -->
-  <PolygoneFlipExpand type="-metier" colorBack="-ia"     backText="Traitements automatisés"  detailMd={traitementsContent as any} />
-  <PolygoneFlipExpand type="-metier" colorBack="-metier" backText="Facturation électronique"  detailMd={facturationContent as any} />
-  <PolygoneFlipExpand type="-metier" colorBack="-web"    backText="E-Commerce"                detailMd={ecommerceContent as any} />
-  <PolygoneFlipProg   type="-metier" colorBack="-metier" imageUrl="/src/assets/images/ambiance/metiers/image-2.jpg"/>
+  <div class="p1"><PolygoneFlipExpand type="-metier" colorBack="-metier" backText="Traitements automatisés"  detailMd={traitementsContent as any} /></div>
+  <div class="p2"><PolygoneFlipExpand type="-metier" colorBack="-metier" backText="Facturation électronique"  detailMd={facturationContent as any} /></div>
+  <div class="p3"><PolygoneFlipExpand type="-metier" colorBack="-metier" backText="E-Commerce" detailMd={ecommerceContent as any} /></div>
 
-  <PolygoneFlipExpand type="-metier" colorBack="-app"    backText="Migration d'outils"        detailMd={migrationContent as any} />
-  <PolygoneFlipExpand type="-metier" colorBack="-metier" backText="Processus"                 detailMd={processusContent as any} />
-  <PolygoneFlipProg   type="-metier" colorBack="-metier" imageUrl="/src/assets/images/ambiance/metiers/image-3.png"/>
-  <PolygoneFlipExpand type="-metier" colorBack="-iot"    backText="Odoo"                      detailMd={odooContent as any} />
+  <div class="p4"><PolygoneFlipExpand type="-metier" colorBack="-metier" backText="Migration d'outils" detailMd={migrationContent as any} /></div>
+  <div class="p5"><PolygoneFlipExpand type="-metier" colorBack="-metier" backText="Processus" detailMd={processusContent as any} /></div>
+  <div class="p6"><PolygoneFlipExpand type="-metier" colorBack="-metier" backText="Odoo" detailMd={odooContent as any} /></div>
 
-  <PolygoneFlipProg   type="-metier" colorBack="-metier" imageUrl="/src/assets/images/ambiance/metiers/image-1.png"/>
-  <PolygoneFlipExpand type="-metier" colorBack="-ia"     backText="Base de données"           detailMd={bddContent as any} />
-  <PolygoneFlipExpand type="-metier" colorBack="-web"    backText="API"                       detailMd={apiContent as any} />
-  <PolygoneFlipExpand type="-metier" colorBack="-app"    backText="Interface Mobile"          detailMd={interfaceMobileContent as any} />
+  <div class="p7"><PolygoneFlipExpand type="-metier" colorBack="-metier" backText="Base de données" detailMd={bddContent as any} /></div>
+  <div class="p8"><PolygoneFlipExpand type="-metier" colorBack="-metier" backText="API" detailMd={apiContent as any} /></div>
+  <div class="p9"><PolygoneFlipExpand type="-metier" colorBack="-metier" backText="Interface Mobile" detailMd={interfaceMobileContent as any} /></div>
 
 </div>
+
+
+<style lang="scss">
+  .hex-grid {
+    grid-template-areas: 
+      "p1  p2   p3   p4"
+      "p5  p6   p7   ."
+      "p8  p9   .    .";
+
+    .p1  { grid-area: p1; }
+    .p2  { grid-area: p2; }
+    .p3  { grid-area: p3; }
+    .p4  { grid-area: p4; }
+    .p5  { grid-area: p5; }
+    .p6  { grid-area: p6; }
+    .p7  { grid-area: p7; }
+    .p8  { grid-area: p8; }
+    .p9  { grid-area: p9; }
+    .p10 { grid-area: p10; }
+    .p11 { grid-area: p11; }
+    .p12 { grid-area: p12; }
+  }
+</style>

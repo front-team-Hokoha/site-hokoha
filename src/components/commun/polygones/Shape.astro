@@ -46,7 +46,7 @@ const resolvedImage = imageUrl ? (images[imageUrl] as any) : undefined;
 		</svg>
 	</div>
 
-	<div class={`polygon-shape ${color ?? ''}`} style={`clip-path: url(#${clipId});`}>
+	<div class={`polygon-shape ${color ?? ''} oka-flex -vrt`} style={`clip-path: url(#${clipId});`}>
 		{resolvedImage && (
 			<Image
 				src={resolvedImage}
@@ -62,8 +62,21 @@ const resolvedImage = imageUrl ? (images[imageUrl] as any) : undefined;
 		)}
 
 		{(!imageUrl || videoUrl) && (
+			<svg class="polygon-icon" xmlns="http://www.w3.org/2000/svg"
+				width="24"
+				height="24"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true">
+				<path d="M7 17L17 7"/>
+				<path d="M7 7h10v10"/>
+			</svg>
+			<div class="oka-spacer -full"></div>
 			<span class="polygon-text">{frontText}</span>
-			// <Typper  text={frontText}/>
 		)}
 
 		{videoUrl && (
@@ -96,6 +109,19 @@ const resolvedImage = imageUrl ? (images[imageUrl] as any) : undefined;
 		& > * {
 			z-index: 90
 		}
+	}
+
+	.polygon-icon {
+		position: absolute;
+		top: 0.75rem;
+		right: 0.75rem;
+		opacity: 0;
+		transition: opacity 0.4s ease 0.15s;
+		pointer-events: none;
+	}
+
+	:global(.sok-offre.-active .polygon-icon) {
+		opacity: 1;
 	}
 
 	.polygon-stroke {

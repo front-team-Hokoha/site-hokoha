@@ -12,20 +12,37 @@ import predictionContent from "../../../../contenus/accueil/offre/ia/prediction-
 import vocaleContent from "../../../../contenus/accueil/offre/ia/reconnaissance-vocale.md";
 ---
 
-<div id="grilleTagsAi" class="sok-offre__grid hex-grid -hidden" data-rows="3" data-cols="5" data-ratio="0.2" data-reveal="up-group">
+<div id="grilleTagsAi" class="sok-offre__grid hex-grid -hidden" data-rows="3" data-cols="4" data-ratio="0.2" data-reveal="up-group">
 
   <!-- Polygone Intelligence artificielle -->
-  <PolygoneFlipExpand type="-ia" colorBack="-iot"    backText="IA & IoT"                   detailMd={iaIotContent as any} />
-  <PolygoneFlipExpand type="-ia" colorBack="-app"    backText="Analyse d'images"            detailMd={analyseImagesContent as any} />
-  <PolygoneFlipExpand type="-ia" colorBack="-web"    backText="Détection de personnes"      detailMd={detectionContent as any} />
-  <PolygoneFlipExpand type="-ia" colorBack="-metier" backText="ChatBot"                     detailMd={chatbotContent as any} />
-  <PolygoneFlipProg   type="-ia" colorBack="-ia"     imageUrl="/src/assets/images/ambiance/ia/image-2.png"/>
+  <div class="p1"><PolygoneFlipExpand type="-ia" colorBack="-ia" backText="IA & IoT" detailMd={iaIotContent as any} /></div>
+  <div class="p2"><PolygoneFlipExpand type="-ia" colorBack="-ia" backText="Analyse d'images" detailMd={analyseImagesContent as any} /></div>
+  <div class="p3"><PolygoneFlipExpand type="-ia" colorBack="-ia" backText="Détection de personnes" detailMd={detectionContent as any} /></div>
+  <div class="p4"><PolygoneFlipExpand type="-ia" colorBack="-ia" backText="ChatBot" detailMd={chatbotContent as any} /></div>
 
-  <PolygoneFlipExpand type="-ia" colorBack="-ia"     backText="LLM"                         detailMd={llmContent as any} />
-  <PolygoneFlipExpand type="-ia" colorBack="-web"    backText="Génération de contenu"        detailMd={generationContent as any} />
-  <PolygoneFlipExpand type="-ia" colorBack="-metier" backText="Analyse de texte"             detailMd={analyseTexteContent as any} />
-  <PolygoneFlipExpand type="-ia" colorBack="-app"    backText="Prédiction & Recommandation"  detailMd={predictionContent as any} />
-  <PolygoneFlipExpand type="-ia" colorBack="-iot"    backText="Reconnaissance vocale"        detailMd={vocaleContent as any} />
-  <PolygoneFlipProg   type="-ia" colorBack="-ia"     imageUrl="/src/assets/images/ambiance/ia/image-1.png"/>
+  <div class="p5"><PolygoneFlipExpand type="-ia" colorBack="-ia" backText="Reconnaissance vocale" detailMd={vocaleContent as any} /></div>
+  <div class="p6"><PolygoneFlipExpand type="-ia" colorBack="-ia" backText="LLM" detailMd={llmContent as any} /></div>
+  <div class="p7"><PolygoneFlipExpand type="-ia" colorBack="-ia" backText="Génération de contenu" detailMd={generationContent as any} /></div>
+  <div class="p8"><PolygoneFlipExpand type="-ia" colorBack="-ia" backText="Analyse de texte" detailMd={analyseTexteContent as any} /></div>
+  <div class="p9"><PolygoneFlipExpand type="-ia" colorBack="-ia" backText="Prédiction & Recommandation" detailMd={predictionContent as any} /></div>
 
 </div>
+
+<style lang="scss">
+  .hex-grid {
+    grid-template-areas: 
+      "p1  p2  p3  p4"
+      ".   p5  p6  p7"
+      ".   .   p8  p9";
+
+    .p1  { grid-area: p1; }
+    .p2  { grid-area: p2; }
+    .p3  { grid-area: p3; }
+    .p4  { grid-area: p4; }
+    .p5  { grid-area: p5; }
+    .p6  { grid-area: p6; }
+    .p7  { grid-area: p7; }
+    .p8  { grid-area: p8; }
+    .p9  { grid-area: p9; }
+  }
+</style>
