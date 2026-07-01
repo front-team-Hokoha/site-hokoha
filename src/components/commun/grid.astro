@@ -63,16 +63,21 @@ import line11 from "../../assets/svg/line11.svg";
 @use "../../styles/oka-design-system/0-abstracts//breakpoints/breakpoints" as *;
 
 
+.sok-bgLines {
+  position: absolute;
+  inset: 0;
+}
 
 .grid-bg-fx__grid{
 
     display: none;
     position: absolute;
-    z-index: 1;
-    top: 4rem;
+    top: 0;
     bottom: 0;
     right: 0;
     left: 0;
+    height: 100%;
+    margin-top: 0;
 
     overflow: hidden;
 
@@ -81,7 +86,6 @@ import line11 from "../../assets/svg/line11.svg";
     }
 
 }
-
    
 .grid-bg-fx__grid > * {
     position: relative;

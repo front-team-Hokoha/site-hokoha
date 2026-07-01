@@ -12,10 +12,14 @@ import Typper from "../../../animations/tipper/Typper.astro";
 
 // import PolygoneFlipProg from "../commun/polygones/PolygoneFlipProg.astro";
 import digitalArrow from "../../../assets/images/digital-arrow.svg";
+
+import Grid from "../../../components/commun/grid.astro";
 ---
 
-<div class="oka-appWrap -full">
+
+<div class="oka-appWrap -full" style="z-index: 1;">
   <section class="sok-offres" id="offres">
+    <Grid />
     <div class="sok-offres__intro flex-grid">
       <div class="col col-1"></div>
       <div class="col col-10">
@@ -249,13 +253,27 @@ import digitalArrow from "../../../assets/images/digital-arrow.svg";
 
   document.addEventListener("astro:page-load", () => {
     const OFFRES = document.querySelectorAll<HTMLElement>("[data-offre]");
-    const root = document.querySelector("#offres");
+    const root = document.querySelector<HTMLElement>("#offres");
+    const grid = document.querySelector<HTMLElement>(".sok-bgLines");
 
     if (!OFFRES.length || !root) return;
 
     const OFFRE_SCROLL_STEP = 400;
 
-    const cleanFunctions: (() => void)[] = [];
+    const cleanFunctions: (() => void)[] = [];  
+
+    const updateGridMetrics = () => {
+      if (!grid || !root) return;
+
+      // 1. Calcule la distance exacte entre le haut du site et la section #offres
+      const distanceToTop = root.getBoundingClientRect().top + window.scrollY;
+      
+      // 2. Calcule la hauteur totale nécessaire pour aller du pixel 0 jusqu'a la fin de la section
+      const totalHeight = distanceToTop + root.offsetHeight + window.innerHeight;
+
+      grid.style.top = `-${distanceToTop}px`;
+      grid.style.height = `${totalHeight}px`;
+    };
 
     // Lenis est initialisé globalement par Smoothscroll.astro (window.lenis).
     // Ne pas créer une seconde instance ici — deux instances = deux tickers GSAP,
@@ -274,6 +292,10 @@ import digitalArrow from "../../../assets/images/digital-arrow.svg";
         end: () => `+=${(OFFRES.length + 1) * OFFRE_SCROLL_STEP}`,
         pin: true,
         invalidateOnRefresh: true, // recalcul à chaque refresh pour éviter les décalages
+
+        onRefresh: () => {
+          updateGridMetrics();
+        }
       });
 
       cleanFunctions.push(() => pinTrigger.kill());
