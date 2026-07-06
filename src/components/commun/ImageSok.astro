@@ -4,7 +4,8 @@ import { Image } from "astro:assets";
 
 // imagePath : chemin de l'image
 // altText : texte alternatif
-const { imagePath, altText } = Astro.props;
+// expandable : si true, l'image peut être agrandie en plein écran (par défaut false)
+const { imagePath, altText, expandable = false } = Astro.props;
 
 // Import synchrone des images
 const images = import.meta.glob(
@@ -24,13 +25,51 @@ if (!image) {
 ---
 
 <!-- Attention : nommez le composant "ImageSok" lors de l'importation pour ne pas créer de conflit avec le composant Image natif -->
-<Image
+<!-- <Image
   src={image}
   alt={altText}
   class="sokImage"
   width="360px"
   height="395.5px"
-/>
+/> -->
+
+
+<div class:list={["sokImage-wrapper", { jsImageExpand: expandable }]} role="button" tabindex="0" aria-label={altText}>
+  <Image
+    src={image}
+    alt={altText}
+    class="sokImage"
+    width="360px"
+    height="395.5px"
+  />
+
+  {expandable && (
+    <svg class="polygon-icon" xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      aria-hidden="true">
+      <path d="M7 17L17 7"/>
+      <path d="M7 7h10v10"/>
+    </svg>
+  )}
+
+
+  {expandable && (
+    <template class="jsImageExpandTemplate">
+      <Image
+        src={image}
+        alt={altText}
+        class="jsImageExpandFull"
+        width="1600"
+        height="1755"
+      />
+    </template>
+  )}
+</div>
 
 <style lang="scss">
   .sokImage {
@@ -38,5 +77,311 @@ if (!image) {
     height: 100%;
     object-fit: cover;
     user-select: none;
+  }
+
+  .sokImage-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .polygon-icon {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    color: var(--oka-color-fg-on_surface);
+
+    opacity: 0;
+    transform: translate(-6px, 6px) scale(0.8);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    pointer-events: none;
+  }
+
+  .sokImage-wrapper:hover .polygon-icon {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+</style>
+
+<script>
+  import { gsap } from "gsap";
+
+  document.addEventListener("astro:page-load", () => {
+    const EXPAND_DURATION = 0.45;
+    const SWAP_DURATION = 0.2;
+
+    let galleryCells: HTMLElement[] = [];
+    let currentIndex = 0;
+
+    // Récupère les images de la galerie courante
+    function getGalleryCells(originCell: HTMLElement): HTMLElement[] {
+      const gallery = originCell.closest('.sok-projet__zone-gallery') || document;
+      return Array.from(gallery.querySelectorAll<HTMLElement>('.jsImageExpand'));
+    }
+
+    // Gestion du scroll (empecher le scroll quand l'overlay est ouvert)
+    const toggleScroll = (lock: boolean) => {
+      const lenis = (window as any).lenis;
+
+      if (lenis) {
+        if (lock) {
+          lenis.stop();
+        } else {
+          lenis.start();
+        }
+      }
+
+      if (lock) {
+        document.documentElement.style.overflow = 'hidden';
+      } else {
+        document.documentElement.style.overflow = '';
+      }
+    };
+
+    // Affichage de l'overlay
+    function getOrCreateOverlay(): HTMLElement {
+      let overlay = document.getElementById('jsImageExpandOverlay');
+      if (overlay) return overlay;
+
+      overlay = document.createElement('div');
+      overlay.id = 'jsImageExpandOverlay';
+      
+      overlay.innerHTML = `
+        <button class="jsImageExpandClose oka-bt" aria-label="Fermer">
+          <span class="oka-bt__ico"><i class="fa-solid fa-xmark"></i></span>
+        </button>
+        <button class="jsImageExpandNav -prev" aria-label="Précédente">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button class="jsImageExpandNav -next" aria-label="Suivante">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+        <div class="jsImageExpandBody"></div>
+      `;
+      document.body.appendChild(overlay);
+
+      const closeButton = overlay.querySelector('.jsImageExpandClose');
+      const prevButton = overlay.querySelector('.jsImageExpandNav.-prev');
+      const nextButton = overlay.querySelector('.jsImageExpandNav.-next');
+
+      if (closeButton) {
+        closeButton.addEventListener('click', () => {
+          closeOverlay(overlay);
+        });
+      }
+
+      if (prevButton) {
+        prevButton.addEventListener('click', () => {
+          navigate(-1);
+        });
+      }
+
+      if (nextButton) {
+        nextButton.addEventListener('click', () => {
+          navigate(1);
+        });
+      }
+
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+          closeOverlay(overlay);
+        }
+      });
+
+      return overlay;
+    }
+
+    // Mise à jour de l'image affichée
+    function renderIndex(overlay: HTMLElement, index: number) {
+      const cell = galleryCells[index];
+      const tpl = cell?.querySelector<HTMLTemplateElement>('.jsImageExpandTemplate');
+      if (!tpl) return;
+
+      const body = overlay.querySelector<HTMLElement>('.jsImageExpandBody')!;
+
+      gsap.to(body, {
+        opacity: 0,
+        duration: SWAP_DURATION,
+        onComplete: () => {
+          body.innerHTML = tpl.innerHTML;
+          gsap.to(body, { opacity: 1, duration: SWAP_DURATION });
+        },
+      });
+
+      galleryCells.forEach(c => c.dataset.imageExpandActive = 'false');
+      cell.dataset.imageExpandActive = 'true';
+
+      // Affiche ou cache les flèches selon le nombre d'images
+      const navs = overlay.querySelectorAll<HTMLElement>('.jsImageExpandNav');
+      navs.forEach(btn => btn.style.display = galleryCells.length > 1 ? 'flex' : 'none');
+    }
+
+    function navigate(direction: number) {
+      if (galleryCells.length <= 1) return;
+      currentIndex = (currentIndex + direction + galleryCells.length) % galleryCells.length;
+      renderIndex(document.getElementById('jsImageExpandOverlay')!, currentIndex);
+    }
+
+    // Fermeture de l'overlay
+    function closeOverlay(overlay: HTMLElement) {
+      toggleScroll(false);
+      const originCell = galleryCells[currentIndex];
+
+      const closeComplete = () => {
+        overlay.dataset.open = 'false';
+        overlay.setAttribute('aria-hidden', 'true');
+        overlay.style.display = 'none';
+      };
+
+      if (!originCell) {
+        gsap.to(overlay, { opacity: 0, duration: 0.25, onComplete: closeComplete });
+        return;
+      }
+
+      const rect = originCell.getBoundingClientRect();
+      originCell.dataset.imageExpandActive = 'false';
+      originCell.setAttribute('aria-expanded', 'false');
+
+      gsap.to(overlay, {
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height,
+        opacity: 0,
+        duration: EXPAND_DURATION,
+        ease: 'power3.in',
+        onComplete: closeComplete,
+      });
+    }
+
+    // Écouteur global pour les touches (Échap, Flèches)
+    document.addEventListener('keydown', (e) => {
+      const overlay = document.getElementById('jsImageExpandOverlay');
+      if (!overlay || overlay.dataset.open !== 'true') return;
+
+      if (e.key === 'Escape') closeOverlay(overlay);
+      if (e.key === 'ArrowLeft') navigate(-1);
+      if (e.key === 'ArrowRight') navigate(1);
+    });
+
+    // Initialisation des déclencheurs au clic
+    document.querySelectorAll<HTMLElement>('.jsImageExpand').forEach((cell) => {
+      cell.addEventListener('click', () => {
+        const overlay = getOrCreateOverlay();
+        if (overlay.dataset.open === 'true') return;
+
+        overlay.style.display = 'flex';
+        galleryCells = getGalleryCells(cell);
+        currentIndex = galleryCells.indexOf(cell);
+
+        const tpl = cell.querySelector<HTMLTemplateElement>('.jsImageExpandTemplate');
+        const body = overlay.querySelector<HTMLElement>('.jsImageExpandBody')!;
+
+        if (!tpl || !body) return;
+
+        body.style.opacity = '1';
+        body.innerHTML = tpl.innerHTML;
+
+        const rect = cell.getBoundingClientRect();
+        const isMobile = window.innerWidth <= 1024;
+        
+        // Calcul simplifié de la boîte cible
+        const targetRect = isMobile 
+          ? { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight }
+          : { left: 0, top: window.innerHeight * 0.05, width: window.innerWidth, height: window.innerHeight * 0.9 };
+
+        gsap.set(overlay, {
+          left: rect.left,
+          top: rect.top,
+          width: rect.width,
+          height: rect.height,
+          opacity: 0,
+        });
+
+        overlay.dataset.open = 'true';
+        cell.dataset.imageExpandActive = 'true';
+
+        const navs = overlay.querySelectorAll<HTMLElement>('.jsImageExpandNav');
+        navs.forEach(btn => btn.style.display = galleryCells.length > 1 ? 'flex' : 'none');
+
+        toggleScroll(true);
+
+        gsap.to(overlay, {
+          ...targetRect,
+          opacity: 1,
+          duration: EXPAND_DURATION,
+          ease: 'power3.out',
+        });
+      });
+    });
+  });
+</script>
+
+<style lang="scss" is:global>
+  
+  .jsImageExpandTemplate {
+    display: none;
+  }
+
+  #jsImageExpandOverlay {
+    position: fixed;
+    z-index: 1000; // pour passer au dessus de la navbar
+    background-color: var(--oka-color-bg-on_surface);
+    overflow: hidden;
+    display: flex;
+  }
+
+  .jsImageExpandClose {
+    position: absolute;
+    top: 1rem;
+    right: 2rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--oka-color-fg-on_surface);
+    z-index: 2;
+
+    &:hover {
+      background: var(--oka-color-bg-on_surface);
+      color: var(--oka-color-fg);
+    }
+  }
+
+  .jsImageExpandNav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0, 0, 0, 0.35);
+    border: none;
+    cursor: pointer;
+    padding: 0.75rem;
+    color: var(--oka-color-fg-on_surface);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+
+    &.-prev { left: 1rem; }
+    &.-next { right: 1rem; }
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.55);
+    }
+  }
+
+  .jsImageExpandBody {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .jsImageExpandFull {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 </style>
