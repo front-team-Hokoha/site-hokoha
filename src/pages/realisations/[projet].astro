@@ -202,7 +202,7 @@ const TextContent = Object.entries(textFiles)
         <section class="sok-projet__zone-gallery">
           {images.map((img: ImageItem) => (
             <div class="gallery-item" data-reveal="left">
-              <ImageSok imagePath={img.src} altText={img.alt}/>
+              <ImageSok imagePath={img.src} altText={img.alt} expandable/>
             </div>
           ))}
         </section>
