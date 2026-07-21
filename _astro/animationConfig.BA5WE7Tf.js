@@ -1,0 +1,1 @@
+var e={sm:`top 100%`,lg:`top 80%`};function t(t){return window.matchMedia(`(max-width: 768px)`).matches?t?.dataset?.offsetSm??e.sm:t?.dataset?.offsetLg??e.lg}export{t};

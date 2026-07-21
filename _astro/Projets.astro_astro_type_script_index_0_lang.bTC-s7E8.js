@@ -1,0 +1,1 @@
+import{t as e}from"./gsap.Bi_c5vh2.js";window.addEventListener(`DOMContentLoaded`,()=>{e.timeline().fromTo(`.sok-description`,{opacity:0,x:-10},{opacity:1,x:0,duration:3,ease:`power2.out`,stagger:.05},`-=0.3`)});
