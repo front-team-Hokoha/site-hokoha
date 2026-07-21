@@ -1,4 +1,5 @@
-<!--
+---
+/*
   RevealText — Animation d'apparition de texte ligne par ligne
 
   Enveloppe n'importe quel contenu textuel dans un conteneur animé au scroll.
@@ -22,8 +23,7 @@
     <RevealText data-delay="0.3" data-offset-lg="top 70%">
       <h2>Titre animé</h2>
     </RevealText>
--->
----
+*/
 interface Props {
     'data-delay'?: string;
     'data-offset-sm'?: string;
@@ -67,7 +67,7 @@ const {
 	// Charger les éléments dès que la page est chargée
 	document.addEventListener("astro:page-load", () => {
 
-		const revealtextes = document.querySelectorAll(".reveal-text");
+		const revealtextes = document.querySelectorAll<HTMLElement>(".reveal-text");
 
 		// Vérifie si les components Revealtext existent sur la page
 		if (!revealtextes.length) return;
@@ -131,7 +131,7 @@ const {
 							});
 
 							return gsap.from(self.lines, {
-								y: self.lines[0]?.offsetHeight * 1.25  ?? 60,
+								y: ((self.lines[0] as HTMLElement)?.offsetHeight ?? 48) * 1.25,
 								autoAlpha: 0,
 								stagger: 0.15,
 								duration: 0.75,
